@@ -29,7 +29,7 @@
 .tag { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #0b3d91; background: #e1e9f7; padding: 1px 7px; border-radius: 4px; margin-right: 8px; }
 .tag.how { color: #14532d; background: #dcfce7; }
 .code { font-size: 13px; font-family: var(--mono); }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; } .two > *, .cards > * { min-width: 0; }
 .t { border-collapse: collapse; width: 100%; font-size: 14px; }
 .t td { border-bottom: 1px solid #eef0f2; padding: 6px 8px 6px 0; vertical-align: top; }
 .t td:first-child { white-space: nowrap; padding-right: 14px; font-weight: 500; }

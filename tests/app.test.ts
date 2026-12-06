@@ -103,6 +103,27 @@ describe('fill handle', () => {
     expect(a.raw(24, 1)).toBe('=A25/10');
     expect(v(24, 1)).toBe(5);
   });
+  it('continues text that ends in a number', () => {
+    a.switchSheet(a.doc.wb.sheets[3].id);
+    type(30, 0, 'Item 1');
+    a.sel = { r1: 30, c1: 0, r2: 30, c2: 0, ar: 30, ac: 0 };
+    a.setFillPreview(32, 0); a.applyFill();
+    expect([31, 32].map((r) => v(r, 0))).toEqual(['Item 2', 'Item 3']);
+  });
+});
+
+describe('typed numbers', () => {
+  it('reads $5, 1,200 and 10% as numbers with a matching format', () => {
+    a.switchSheet(a.doc.wb.sheets[3].id);
+    type(40, 0, '$5'); type(41, 0, '1,200'); type(42, 0, '10%'); type(43, 0, '1,2'); type(44, 0, '=SUM(A41:A43)');
+    expect(v(40, 0)).toBe(5); expect(a.style(40, 0)?.fmt).toBe('currency');
+    expect(v(41, 0)).toBe(1200); expect(a.style(41, 0)?.fmt).toBe('number');
+    expect(v(42, 0)).toBe(0.1); expect(a.style(42, 0)?.fmt).toBe('percent');
+    expect(v(43, 0)).toBe('1,2');
+    expect(v(44, 0)).toBe(1205.1);
+    a.undo();
+    expect(v(43, 0)).toBe('1,2');
+  });
 });
 
 describe('sheets', () => {
@@ -127,5 +148,18 @@ describe('saved documents', () => {
     const by = a.doc.wb.sheets[1].id;
     expect(copy.wb.value(by, 1, 1)).toBe(a.doc.wb.value(by, 1, 1));
     expect(copy.title).toBe(a.doc.title);
+  });
+});
+
+describe('two tabs', () => {
+  it('pauses saving after another tab saved, and resumes on "Keep this one"', async () => {
+    a.otherTabChanged = true;
+    type(1, 0, 'Edited here');
+    await a.flush();
+    expect(a.save).toBe('saving'); // nothing written: the write is held
+    a.keepThisCopy();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(a.otherTabChanged).toBe(false);
+    expect(a.save).not.toBe('saving'); // the held write ran (no IndexedDB in tests, so it reports an error)
   });
 });

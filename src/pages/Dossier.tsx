@@ -145,8 +145,10 @@ const edges: [string, string][] = [
   ['Delete the last sheet', 'Refused: a spreadsheet keeps at least one sheet.'],
   ['Select everything and format it / paste 1,000,000 cells', 'Capped (200,000 cells) with a message instead of locking the page.'],
   ['Storage blocked (private window) or full', 'A banner says changes stay only until the tab closes; editing keeps working.'],
-  ['The same spreadsheet open in two tabs', 'The other tab gets a banner: load the newer version or keep its own.'],
+  ['The same spreadsheet open in two tabs', 'The other tab pauses its saving and shows a banner: load the newer version or keep its own.'],
   ['Unclosed brackets: =SUM(A1:A3', 'Closed on save, like the original.'],
+  ['Typing $1,200.50, 1,200 or 12.5%', 'Stored as numbers with a currency, number or percent format, so formulas can add them; "1,2" stays text.'],
+  ['=AVERAGE(A1) where A1 holds text', '#DIV/0!: a referenced text cell is skipped like inside a range, as in the original. =MAX() with nothing inside is an error, not 0.'],
   ['Pasted text with tabs and quotes from another app', 'Split into cells with quotes honoured; quotes are doubled when copying out.'],
 ];
 
@@ -158,7 +160,7 @@ export default function Dossier() {
       <PageHeader active="dossier" />
       <main className="doc">
         <p className="kicker">Clone Hackathon · Round 1 dossier · Touko Ursin, Helsinki (solo)</p>
-        <h1>Rebuilding a spreadsheet in 72 hours, and how I would rebuild any app the same way</h1>
+        <h1>How I would rebuild any app in 72 hours, shown on a spreadsheet</h1>
         <p className="lede">
           My reference product is <b>Google Sheets</b>. To show the plan works I built the proof first: a clean-room spreadsheet with its own formula engine,
           running at <a href={LIVE}>{LIVE.replace('https://', '')}</a> on {n.dataset.rows.toLocaleString('en-US')} rows of real CO2 data, with the code and its history at <a href={REPO}>github.com/ToukoUrsin/sheets-rebuilt</a>.
@@ -212,6 +214,7 @@ export default function Dossier() {
             </div>
             <div>
               <h3>Tokens</h3>
+              <p className="fine">Geometry was measured by eye from screenshots. The colours are my own neutral set, chosen to read like the reference, not sampled from it.</p>
               <table className="t tokens">
                 <tbody>{tokens.map(([k, v, use]) => <tr key={k}><td><span className="sw" style={{ background: v }} />{k}</td><td><code>{v}</code></td><td>{use}</td></tr>)}</tbody>
               </table>
@@ -259,7 +262,7 @@ export default function Dossier() {
               <h3>Persistence</h3>
               <ul className="dense">
                 <li>Local-first: IndexedDB, versioned schema (<code>v: 1</code>), saved 400 ms after the last change and again when the tab is hidden.</li>
-                <li>Two tabs: a BroadcastChannel tells the other tab, which offers to load the newer copy instead of silently overwriting it.</li>
+                <li>Two tabs: a BroadcastChannel tells the other tab, which pauses its own saving and offers to load the newer copy instead of silently overwriting it.</li>
                 <li>Blocked or full storage: the page says so and keeps working in memory.</li>
                 <li>Round 2 plan: the same command log maps onto a server or CRDT later; nothing in the UI talks to storage directly.</li>
               </ul>
@@ -341,7 +344,7 @@ export default function Dossier() {
             <li><a href="https://hk-cloud9.fly.dev"><b>Fearless Forecast</b></a>: predicts the next ban or pick in a League of Legends Fearless series; 54.7% top-5 accuracy against 45.5% for the best simple ranking on 9,032 held-out 2026 actions. <a href="https://github.com/ToukoUrsin/fearless-forecast">Repository</a>.</li>
             <li><a href="https://hk-qnx.fly.dev"><b>SteadyBeat</b></a>: a four-bed ECG central station on QNX 8.0 that you can crash from a web page; the system restarts the part and no beat is lost. <a href="https://github.com/ToukoUrsin/steadybeat">Repository</a>.</li>
           </ul>
-          <p>I have 14 hackathon wins, including 2nd overall at Junction 2026. I am on a gap year from medical school at the University of Helsinki.</p>
+          <p>I have 14 hackathon wins, including 2nd overall at Junction 2026.</p>
         </section>
 
         <section id="limits">

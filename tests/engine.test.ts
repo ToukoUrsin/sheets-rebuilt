@@ -32,7 +32,7 @@ describe('bad input never hangs or throws', () => {
 
 describe('errors carry a message', () => {
   it.each([
-    ['=1/0', '#DIV/0!'], ['=NOPE(1)', '#NAME?'], ['="a"*2', '#VALUE!'], ['=SQRT(-4)', '#NUM!'], ['=MATCH(9,B1:B3,0)', '#N/A'], ['=Missing!A1', '#REF!'], ['=SUM(1', '#ERROR!'], ['=1e999', '#NUM!'],
+    ['=1/0', '#DIV/0!'], ['=NOPE(1)', '#NAME?'], ['="a"*2', '#VALUE!'], ['=SQRT(-4)', '#NUM!'], ['=MATCH(9,B1:B3,0)', '#N/A'], ['=Missing!A1', '#REF!'], ['=SUM(1', '#ERROR!'], ['=1e999', '#NUM!'], ['=MAX()', '#ERROR!'],
   ])('%s', (f: string, expected: string) => {
     const { set, v } = wb1();
     set(0, 0, f);
@@ -121,5 +121,22 @@ describe('SUMIF index matches the plain scan', () => {
         expect(code(v(40, i * 2))).toEqual(code(v(40, i * 2 + 1)));
       }
     }
+  });
+});
+
+describe('single-cell references act like ranges in math', () => {
+  it('AVERAGE of a text cell is #DIV/0!, SUM of it is 0, COUNT of it is 0', () => {
+    const { set, v } = wb1();
+    set(0, 1, 'hello');
+    set(0, 2, '=AVERAGE(B1)'); set(0, 3, '=SUM(B1)'); set(0, 4, '=COUNT(B1)'); set(0, 5, '=B1&"!"'); set(0, 6, '=LEN(B1)');
+    expect(code(v(0, 2))).toBe('#DIV/0!');
+    expect(v(0, 3)).toBe(0); expect(v(0, 4)).toBe(0); expect(v(0, 5)).toBe('hello!'); expect(v(0, 6)).toBe(5);
+  });
+  it('a reference still recalculates when its cell changes', () => {
+    const { set, v } = wb1();
+    set(0, 1, '4'); set(0, 2, '=SUM(B1)*2');
+    expect(v(0, 2)).toBe(8);
+    set(0, 1, '5');
+    expect(v(0, 2)).toBe(10);
   });
 });

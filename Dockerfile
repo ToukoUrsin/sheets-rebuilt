@@ -8,4 +8,5 @@ RUN npx vite build
 FROM nginx:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
+COPY numbers.json /usr/share/nginx/html/numbers.json
 EXPOSE 8080

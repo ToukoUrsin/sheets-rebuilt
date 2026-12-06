@@ -27,6 +27,14 @@ function evalArg(n: Node, env: EvalEnv): Arg {
     const rv: RangeVal = { kind: 'range', rows: r2 - r1 + 1, cols: c2 - c1 + 1, at: (r, c) => env.read(s, r1 + r, c1 + c), key: s + ':' + r1 + ':' + c1 + ':' + r2 + ':' + c2 };
     return rv;
   }
+  if (n.t === 'ref') {
+    // a single-cell reference behaves like a 1x1 range inside functions, so AVERAGE(A1) skips text like Sheets does
+    const s = sheetOf(env, n.sheet);
+    if (isError(s)) return s;
+    const row = n.row, col = n.col;
+    const rv: RangeVal = { kind: 'range', rows: 1, cols: 1, at: () => env.read(s, row, col), key: s + ':' + row + ':' + col + ':' + row + ':' + col };
+    return rv;
+  }
   return evalNode(n, env);
 }
 
@@ -99,6 +107,7 @@ function binary(op: string, l: Scalar, r: Scalar): Scalar {
   return ERR.parse('Unknown operator ' + op);
 }
 
+const NEEDS_ARGS = new Set(['SUM', 'AVERAGE', 'MIN', 'MAX', 'COUNT', 'COUNTA', 'PRODUCT', 'MEDIAN', 'AND', 'OR', 'CONCATENATE', 'CONCAT']);
 function call(name: string, argNodes: Node[], env: EvalEnv): Scalar {
   // lazy functions first
   if (name === 'IF') {
@@ -117,6 +126,7 @@ function call(name: string, argNodes: Node[], env: EvalEnv): Scalar {
   }
   const fn = FUNCTIONS[name];
   if (!fn) return ERR.name(name);
+  if (argNodes.length === 0 && NEEDS_ARGS.has(name)) return ERR.parse(name + ' needs at least one argument.');
   const args = argNodes.map((a) => evalArg(a, env));
   try {
     return fn(args);

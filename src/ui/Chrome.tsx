@@ -137,7 +137,13 @@ export function FormulaBar({ app }: { app: App }) {
 }
 
 export function SheetTabs({ app }: { app: App }) {
-  const [menu, setMenu] = useState<number | null>(null);
+  const [menu, setMenuId] = useState<number | null>(null);
+  const [menuAt, setMenuAt] = useState({ x: 0, y: 0 });
+  // The tab list scrolls sideways, so its menu is placed in viewport coordinates instead of inside it (it would be clipped).
+  const setMenu = (id: number | null, el?: Element | null, x?: number) => {
+    if (id !== null && el) { const r = el.getBoundingClientRect(); setMenuAt({ x: Math.min(x ?? r.left, window.innerWidth - 200), y: r.top }); }
+    setMenuId(id);
+  };
   const [renaming, setRenaming] = useState<number | null>(null);
   const [draft, setDraft] = useState('');
   const [err, setErr] = useState('');
@@ -162,24 +168,24 @@ export function SheetTabs({ app }: { app: App }) {
           <div key={s.id} className={'tab' + (s.id === app.sheet ? ' on' : '')} role="tab" aria-selected={s.id === app.sheet}
             onPointerDown={(e) => { if (renaming === s.id) return; e.preventDefault(); if (s.id !== app.sheet) app.switchSheet(s.id); if (!app.editing) app.focusGrid(); }}
             onDoubleClick={() => startRename(s.id)}
-            onContextMenu={(e) => { e.preventDefault(); setMenu(s.id); }}>
+            onContextMenu={(e) => { e.preventDefault(); setMenu(s.id, e.currentTarget, e.clientX); }}>
             {renaming === s.id ? (
               <input autoFocus className="tabedit" value={draft} aria-label="Sheet name" onChange={(e) => { setDraft(e.target.value); setErr(''); }}
                 onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); }}
                 onBlur={() => finish(true)} />
             ) : <span>{s.name}</span>}
             {s.id === app.sheet && renaming !== s.id && (
-              <button type="button" className="tabmenu" aria-label={'Options for ' + s.name} onPointerDown={(e) => { e.stopPropagation(); e.preventDefault(); setMenu(menu === s.id ? null : s.id); }}><ChevronDown size={14} /></button>
-            )}
-            {menu === s.id && (
-              <div className="menu up" role="menu">
-                <button type="button" role="menuitem" onClick={() => startRename(s.id)}>Rename</button>
-                <button type="button" role="menuitem" disabled={wb.sheets.length < 2} onClick={() => { setMenu(null); app.deleteSheet(s.id); app.focusGrid(); }}>Delete</button>
-              </div>
+              <button type="button" className="tabmenu" aria-label={'Options for ' + s.name} onPointerDown={(e) => { e.stopPropagation(); e.preventDefault(); setMenu(menu === s.id ? null : s.id, e.currentTarget.closest('.tab')); }}><ChevronDown size={14} /></button>
             )}
           </div>
         ))}
       </div>
+      {menu !== null && wb.sheet(menu) && (
+        <div className="menu up" role="menu" style={{ position: 'fixed', left: menuAt.x, top: 'auto', bottom: window.innerHeight - menuAt.y + 4 }}>
+          <button type="button" role="menuitem" onClick={() => startRename(menu)}>Rename</button>
+          <button type="button" role="menuitem" disabled={wb.sheets.length < 2} title={wb.sheets.length < 2 ? 'A spreadsheet keeps at least one sheet' : undefined} onClick={() => { const id = menu; setMenu(null); app.deleteSheet(id); app.focusGrid(); }}>Delete</button>
+        </div>
+      )}
       {err && <div className="tab-err" role="alert">{err}</div>}
     </div>
   );
@@ -218,6 +224,7 @@ export function StatusBar({ app }: { app: App }) {
 
 export function SaveBadge({ app }: { app: App }) {
   if (app.save === 'error') return <span className="save bad" title={app.saveError}><CloudOff size={15} /> Not saved</span>;
+  if (app.save === 'saving' && app.otherTabChanged) return <span className="save bad" title="Another tab saved newer changes. Choose a copy in the banner."><CloudOff size={15} /> Saving paused</span>;
   if (app.save === 'saving') return <span className="save"><Loader2 size={15} className="spin" /> Saving…</span>;
   if (app.save === 'saved') return <span className="save" title="Saved in this browser (IndexedDB). Nothing is sent to a server."><Cloud size={15} /> Saved in this browser</span>;
   return <span className="save" title="Edits are saved in this browser only."><Cloud size={15} /> Sample data</span>;

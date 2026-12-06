@@ -5,6 +5,7 @@ import { loadDoc, saveDoc, clearDoc, announceSave, onOtherTabSave } from './pers
 import { Raw, RecalcStats, isFormula } from '../engine/workbook';
 import { localKey, keyRow, keyCol, parseCellName, quoteSheetName, MAX_ROWS, MAX_COLS } from '../engine/address';
 import { canPoint } from '../ui/formulaText';
+import { parseTyped } from '../engine/values';
 import { parseFormula } from '../engine/parser';
 import { print } from '../engine/refs';
 import type { Style } from '../engine/format';
@@ -138,8 +139,17 @@ export class App {
     this.emit();
   }
 
+  /** "Keep this one" on the two-tab banner: this tab's copy wins and saving resumes. */
+  keepThisCopy() {
+    this.otherTabChanged = false;
+    if (this.pausedWrite) { this.pausedWrite = false; void this.flush(); } else this.emit();
+  }
+  private pausedWrite = false;
+
   async flush() {
     this.saveTimer = null;
+    // another tab saved since this one loaded: never overwrite it silently, wait for the person to choose
+    if (this.otherTabChanged) { this.pausedWrite = true; this.emit(); return; }
     const data = this.doc.serialize(this.sheet);
     try {
       await saveDoc(data);
@@ -305,8 +315,17 @@ export class App {
       if (depth > 0 && !inStr) text += ')'.repeat(depth);
     }
     const before = this.raw(e.r, e.c, e.sheet);
-    const after: Raw | null = text === '' ? null : text;
-    if (rawToText(before) !== text) this.applyCells(e.sheet, [[e.r, e.c, after]], 'Edit ' + cellLabel(e.r, e.c));
+    let after: Raw | null = text === '' ? null : text;
+    const extra: Patch[] = [];
+    // "$5", "1,200" and "10%" become numbers with a matching format, unless the cell already has one
+    const typed = text.startsWith('=') || text.startsWith("'") ? null : parseTyped(text);
+    if (typed) {
+      const k = localKey(e.r, e.c);
+      const st = this.doc.sheetUi(e.sheet).styles.get(k);
+      after = typed.fmt === 'percent' ? text.trim() : String(typed.n);
+      if (!st?.fmt || st.fmt === 'auto') extra.push({ k: 'styles', sheet: e.sheet, items: [[k, st, { ...st, fmt: typed.fmt, dec: typed.dec }]] });
+    }
+    if (rawToText(before) !== rawToText(after) || extra.length) this.applyCells(e.sheet, [[e.r, e.c, after]], 'Edit ' + cellLabel(e.r, e.c), extra);
     if (this.sheet !== e.sheet) this.sheet = e.sheet;
     if (dr || dc) this.advance(dr, dc); else this.emit();
   }
@@ -560,6 +579,10 @@ export class App {
       const nums = src.map((v) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v)) ? Number(v) : null));
       const series = !this.copyOnly && srcLen >= 2 && nums.every((n) => n !== null);
       const step = series ? (nums[srcLen - 1]! - nums[0]!) / (srcLen - 1) : 0;
+      // "Item 1" continues as "Item 2", "Item 3" (same text, trailing whole number, even step)
+      const tm = src.map((v) => (typeof v === 'string' && !v.startsWith('=') ? /^(.*?\D)(\d+)$/.exec(v) : null));
+      const tSteps = tm.every((m) => m && m[1] === tm[0]![1]) ? (srcLen === 1 ? 1 : (Number(tm[srcLen - 1]![2]) - Number(tm[0]![2])) / (srcLen - 1)) : NaN;
+      const textSeries = !this.copyOnly && !series && Number.isInteger(tSteps) && tSteps !== 0;
       const start = vertical ? f.r1 : f.c1, end = vertical ? f.r2 : f.c2;
       const srcStart = vertical ? s.r1 : s.c1, srcEnd = vertical ? s.r2 : s.c2;
       for (let p = start; p <= end; p++) {
@@ -569,6 +592,7 @@ export class App {
         const from = srcStart + idx;
         let raw: Raw | null = src[idx];
         if (series) raw = Number((nums[0]! + step * off).toPrecision(15));
+        else if (textSeries) { const n = Number(tm[0]![2]) + tSteps * off; raw = n >= 0 ? tm[0]![1] + n : src[idx]; }
         else if (raw !== null) raw = vertical ? shiftFormula(raw, p - from, 0) : shiftFormula(raw, 0, p - from);
         const r = vertical ? p : s.r1 + lane, c = vertical ? s.c1 + lane : p;
         items.push([r, c, raw]);

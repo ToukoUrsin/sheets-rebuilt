@@ -55,6 +55,22 @@ export function parseNumber(s: string): number | null {
   return parseFloat(t);
 }
 
+/** What a person types that a spreadsheet reads as a formatted number: "$1,200.50", "1,200", "12.5%". */
+export function parseTyped(s: string): { n: number; fmt: 'currency' | 'number' | 'percent'; dec: number } | null {
+  const m = /^\s*([-+]?)(\$?)(\d{1,3}(?:,\d{3})+|\d+)?(\.\d+)?\s*(%?)\s*$/.exec(s);
+  if (!m || (!m[3] && !m[4])) return null;
+  const [, sign, cur, int = '0', frac = '', pct] = m;
+  if (cur && pct) return null;
+  const grouped = int.includes(',');
+  if (!cur && !pct && !grouped) return null; // plain number: no format needed
+  const n = Number(sign + int.replace(/,/g, '') + frac);
+  if (!isFinite(n)) return null;
+  const dec = frac ? frac.length - 1 : 0;
+  if (cur) return { n, fmt: 'currency', dec: Math.max(2, dec) };
+  if (pct) return { n: n / 100, fmt: 'percent', dec };
+  return { n, fmt: 'number', dec };
+}
+
 export function toNumber(v: Scalar): number | CellError {
   if (isError(v)) return v;
   if (v === null) return 0;

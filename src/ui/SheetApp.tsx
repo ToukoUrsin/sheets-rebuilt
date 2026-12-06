@@ -57,9 +57,9 @@ export function SheetApp() {
       </header>
       {app.otherTabChanged && (
         <div className="banner" role="alert">
-          This spreadsheet was changed in another tab. Saving here would overwrite those changes.
+          This spreadsheet was changed in another tab. Saving here is paused so neither copy is lost.
           <button type="button" onClick={() => location.reload()}>Load the newer version</button>
-          <button type="button" className="ghost" onClick={() => { app.otherTabChanged = false; app.emit(); }}>Keep this one</button>
+          <button type="button" className="ghost" onClick={() => app.keepThisCopy()}>Keep this one</button>
         </div>
       )}
       {app.save === 'error' && app.saveError && <div className="banner warn" role="alert">{app.saveError}</div>}

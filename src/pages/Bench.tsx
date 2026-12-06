@@ -26,7 +26,7 @@ export default function Bench() {
     const out: Result = { inc: [], full: [], cells: [], fullCells: 0, mismatches: 0, openMs };
     const snap = () => { const v: unknown[] = []; for (const s of wb.sheets) for (const c of s.cells.values()) if (c.ast) v.push(typeof c.value === 'object' && c.value ? (c.value as { code: string }).code : c.value); return v; };
     for (let i = 0; i < 33; i++) {
-      setBusy('Edit ' + (i + 1) + ' of 33…');
+      setBusy(i < 3 ? 'Warm-up ' + (i + 1) + ' of 3…' : 'Edit ' + (i - 2) + ' of 30…');
       await new Promise((r) => setTimeout(r, 0));
       const row = 1 + Math.floor(rand() * rows);
       const old = wb.get(sheet, row, 4)!.raw as number;
@@ -53,7 +53,7 @@ export default function Bench() {
       <main className="doc">
         <p className="kicker">Benchmark · runs in your browser</p>
         <h1>Recalculate only what changed</h1>
-        <p className="lede">The sample workbook has {N.workbook.formulas.toLocaleString('en-US')} formulas over {N.dataset.rows.toLocaleString('en-US')} rows of real CO2 data. This page loads it, changes 30 random CO2 values, and times two things after each change: the engine's incremental recalculation, and recomputing every formula from scratch. It also checks that both give the same values.</p>
+        <p className="lede">The sample workbook has {N.workbook.formulas.toLocaleString('en-US')} formulas over {N.dataset.rows.toLocaleString('en-US')} rows of real CO2 data. This page loads it, makes 3 warm-up edits, then changes 30 random CO2 values and times two things after each change: the engine's incremental recalculation, and recomputing every formula from scratch. It also checks that both give the same values.</p>
         <div className="bench-run">
           <button type="button" onClick={run} disabled={!!busy}>{res ? 'Run again' : 'Run the benchmark'}</button>
           <span className="muted" role="status">{busy}</span>
