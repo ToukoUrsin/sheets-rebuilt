@@ -32,7 +32,7 @@ function evalArg(n: Node, env: EvalEnv): Arg {
 
 export function evalNode(n: Node, env: EvalEnv): Scalar {
   switch (n.t) {
-    case 'num': return n.v;
+    case 'num': return fix(n.v);
     case 'str': return n.v;
     case 'bool': return n.v;
     case 'empty': return null;

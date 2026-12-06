@@ -27,7 +27,7 @@ Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This f
 **Past shipped work**
 
 1. **Sheets, rebuilt (this entry)** (live app): https://hk-clone-hackathon-hax-ba.fly.dev  
-   What does this prove? I can rebuild a dense, keyboard-heavy product from scratch: own formula engine (37 functions, cycle detection, incremental recalculation 16.0x faster than a full pass), virtual grid, undo, clipboard, fill, local saving. 111/111 cases match LibreOffice.
+   What does this prove? I can rebuild a dense, keyboard-heavy product from scratch: own formula engine (37 functions, cycle detection, incremental recalculation 15.3x faster than a full pass), virtual grid, undo, clipboard, fill, local saving. 111/111 cases match LibreOffice.
 2. **Fearless Forecast** (live app): https://hk-cloud9.fly.dev  
    What does this prove? Predicts the next ban or pick in a League of Legends Fearless series: 54.7% top-5 accuracy against 45.5% for the best simple ranking on 9,032 held-out 2026 actions. I ship a measured product end to end, data to deployed UI.
 3. **SteadyBeat** (live app): https://hk-qnx.fly.dev  
@@ -37,7 +37,7 @@ Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This f
 
 Reference studied by using it and by screenshots at 1440 and 390 px; nothing scraped or copied. Every value below was measured by eye and re-implemented in hand-written CSS custom properties.
 
-Layers: the screen is six bands: title bar (56 px: document name, save state, clone label, menu), toolbar (one 40 px pill, 30 px buttons), formula bar (30 px, name box 92 px, the same formula input as the cell), headers (move by transform, not re-render), cells (only the ~600 in view are in the DOM; text spills into empty neighbours), overlays (selection, coloured formula references, fill handle, cell editor, error tip, menus). Only the cell layer grows with data.
+Layers: the screen is six bands: title bar (56 px: document name, save state, clone label, menu), toolbar (one 40 px pill, 30 px buttons), formula bar (30 px, name box 92 px, the same formula input as the cell), headers (move by transform, not re-render), cells (only those in view are in the DOM; text spills into empty neighbours), overlays (selection, coloured formula references, fill handle, cell editor, error tip, menus). Only the cell layer grows with data.
 
 Tokens: --ink #1f2328 text, --muted #59636e, --line #e1e4e8 chrome borders, --grid #e6e8eb cell lines, --head #f6f8fa headers, --accent #1f6feb selection and focus, --tool #eef2f6 toolbar pill, error #b42318. Type: one system UI family; 13 px cells and inputs, 14 px menus, 11 px headers. Geometry: row 21 px, column 100 px, row header 46 px, column header 24 px. Radius 6/8/12 px (buttons/menus/dialogs), two shadow levels.
 
@@ -64,7 +64,7 @@ Keyboard (Cmd on Mac): arrows/Shift/Ctrl move, extend, jump to data edge; Enter 
 
 ### Hardest workflow, edge cases & verification plan
 
-Hardest workflow: keeping every number right after any sequence of edits, pastes, fills, renames, deletes and undos, while staying instant on 17,220 live formulas. Editing one value recalculates only its 162 dependents in 7.99 ms median, against 127.5 ms for recomputing everything (numbers.json).
+Hardest workflow: keeping every number right after any sequence of edits, pastes, fills, renames, deletes and undos, while staying instant on 17,220 live formulas. Editing one value recalculates only its 162 dependents in 12.34 ms median, against 189.0 ms for recomputing everything (numbers.json).
 
 Edge cases handled (each one tested):
 - Loop (=B12 in B11, =B11 in B12): both show #REF! "Circular dependency detected."; breaking the loop recovers everything.
@@ -81,7 +81,7 @@ Verification, all in the repository:
 1. Outside oracle: a separate agent wrote 111 formula cases from the spec before the engine first ran; LibreOffice Calc computed the expected values. 111/111 match.
 2. Incremental equals full: after each of 40 real edits every formula is compared with a from-scratch recomputation: 0 mismatches.
 3. Fast path equals slow path: 300 random grids check the SUMIF index against a plain scan.
-4. Hostile input tests with time limits. 168 tests pass. Anyone can rerun the comparison at https://hk-clone-hackathon-hax-ba.fly.dev/bench.
+4. Hostile input tests with time limits. 169 tests pass. Anyone can rerun the comparison at https://hk-clone-hackathon-hax-ba.fly.dev/bench.
 
 Finale plan: same method on the revealed product, with 30 hostile inputs, a keyboard-only run and a phone run in hours 56-66, every bug turned into a test.
 

@@ -32,7 +32,7 @@ describe('bad input never hangs or throws', () => {
 
 describe('errors carry a message', () => {
   it.each([
-    ['=1/0', '#DIV/0!'], ['=NOPE(1)', '#NAME?'], ['="a"*2', '#VALUE!'], ['=SQRT(-4)', '#NUM!'], ['=MATCH(9,B1:B3,0)', '#N/A'], ['=Missing!A1', '#REF!'], ['=SUM(1', '#ERROR!'],
+    ['=1/0', '#DIV/0!'], ['=NOPE(1)', '#NAME?'], ['="a"*2', '#VALUE!'], ['=SQRT(-4)', '#NUM!'], ['=MATCH(9,B1:B3,0)', '#N/A'], ['=Missing!A1', '#REF!'], ['=SUM(1', '#ERROR!'], ['=1e999', '#NUM!'],
   ])('%s', (f: string, expected: string) => {
     const { set, v } = wb1();
     set(0, 0, f);

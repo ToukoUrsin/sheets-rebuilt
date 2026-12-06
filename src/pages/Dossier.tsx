@@ -28,7 +28,7 @@ function Layers() {
   const [open, setOpen] = useState(true);
   const layers: [string, string, string][] = [
     ['Overlays', 'selection, colored formula references, fill handle, cell editor, error tip, menus', '#1f6feb'],
-    ['Cells', 'only the ~600 cells in view are in the DOM; text spills into empty neighbours', '#15803d'],
+    ['Cells', 'only the cells in view are in the DOM, out of millions; text spills into empty neighbours', '#15803d'],
     ['Headers', 'column and row headers move with the scroll by transform, not by re-render', '#8250df'],
     ['Formula bar', 'name box (type B7 or A1:C10 to jump) and the same formula input as the cell', '#bc4c00'],
     ['Toolbar', 'one 40 px pill; scrolls sideways on a phone instead of wrapping', '#0a7e8c'],

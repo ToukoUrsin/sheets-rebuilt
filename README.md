@@ -15,13 +15,13 @@ Change one CO2 value in the sample workbook (17,220 formulas on 4 sheets) and th
 
 | | median | 95% CI | cells computed |
 |---|---|---|---|
-| Incremental recalculation | 7.99 ms | 7.44–8.29 ms | 162 |
-| Recompute every formula | 127.5 ms | 123.2–129.5 ms | 17,220 |
-| Speed-up | 16.0× | 15.1–17.1× | |
+| Incremental recalculation | 12.34 ms | 11.27–13.72 ms | 162 |
+| Recompute every formula | 189.0 ms | 183.8–192.8 ms | 17,220 |
+| Speed-up | 15.3× | 13.7–16.8× | |
 
-40 seeded edits after a warm-up; after every edit all formula values were compared with a full recomputation: 0 mismatches. Measured on 4 cores (AMD EPYC), Node v22.23.4. Every figure here and on the site comes from [numbers.json](numbers.json).
+40 seeded edits after a warm-up; after every edit all formula values were compared with a full recomputation: 0 mismatches. Measured on 4 cores (AMD EPYC 7542 32-Core Processor), Node v22.23.4. Every figure here and on the site comes from [numbers.json](numbers.json).
 
-Correctness: 111/111 held-out formula cases give the same result as LibreOffice Calc. The cases were written by a separate agent from the function spec before the engine first ran (see the git history); the expected values were computed by LibreOffice itself. 168 tests pass in total.
+Correctness: 111/111 held-out formula cases give the same result as LibreOffice Calc. The cases were written by a separate agent from the function spec before the engine first ran (see the git history); the expected values were computed by LibreOffice itself. 169 tests pass in total.
 
 ### Reproduce
 
