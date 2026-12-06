@@ -118,7 +118,7 @@ export function buildSeedFrom(data: Co2Data): Doc {
   st(s3.id, 0, 0, { i: true, color: '#6b7280' });
   for (let c = 0; c < 4; c++) { st(s3.id, 1, c, { b: true }); st(s3.id, 2, c, head); }
   st(s3.id, 1, 1, { b: true, fill: '#fff7d6' }); st(s3.id, 1, 2, { b: true, fill: '#fff7d6' });
-  for (let r = 3; r <= avgRow; r++) { st(s3.id, r, 1, { fmt: 'number', dec: 2 }); st(s3.id, r, 2, { fmt: 'number', dec: 2 }); }
+  for (let r = 3; r <= avgRow; r++) { st(s3.id, r, 1, { fmt: 'number', dec: 2 }); st(s3.id, r, 2, { fmt: 'number', dec: 2 }); if (r < avgRow) st(s3.id, r, 3, { fmt: 'number', dec: 2 }); }
   st(s3.id, avgRow, 0, { b: true });
   st(s4.id, 0, 0, { b: true }); st(s4.id, 6, 0, { b: true }); st(s4.id, 13, 0, { i: true, color: '#6b7280' });
 

@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import os from 'node:os';
 import { buildSeedFrom, Co2Data } from '../src/data/seed';
 import type { Workbook } from '../src/engine/workbook';
+import { FUNCTION_NAMES } from '../src/engine/functions';
 
 const RUN = !!process.env.BENCH;
 const root = new URL('../', import.meta.url);
@@ -82,6 +83,7 @@ it.runIf(RUN)('benchmark: incremental vs full recalculation', () => {
     machine: { node: process.version, cpu: os.cpus()[0]?.model ?? 'unknown', cores: os.cpus().length },
     dataset: { rows: data.rows.length, countries: new Set(data.rows.map((r) => r[0])).size, years: '2000-2025', source: data.source },
     workbook: { formulas, sheets: wb.sheets.length, openMs: r3(openMs) },
+    functions: FUNCTION_NAMES.length,
     edits: N,
     incremental: { medianMs: r3(median(inc)), ci95: bootstrap(inc, median, brand).map(r3), medianCells: median(cells), maxCells: Math.max(...cells) },
     full: { medianMs: r3(median(full)), ci95: bootstrap(full, median, brand).map(r3), cells: fullCells },

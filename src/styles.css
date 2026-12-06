@@ -172,7 +172,8 @@ button { font: inherit; color: inherit; }
   .toplinks { display: none; }
   .top { padding: 6px 8px 2px; gap: 8px; min-height: 50px; }
   .doctitle { font-size: 16px; }
-  .clone-label { font-size: 11px; }
+  .clone-label { font-size: 11px; white-space: normal; overflow: visible; }
+  .sub { flex-wrap: wrap; row-gap: 0; column-gap: 8px; }
   .toolbar { margin: 2px 6px 4px; }
   .shortcuts { grid-template-columns: 1fr; }
   .bottom { flex-wrap: wrap; height: auto; padding: 2px 6px 4px; row-gap: 0; }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T17:34:58.001Z",
+  "generatedAt": "2026-12-06T17:46:18.426Z",
   "machine": {
     "node": "v22.23.4",
     "cpu": "AMD EPYC",
@@ -14,31 +14,32 @@
   "workbook": {
     "formulas": 17220,
     "sheets": 4,
-    "openMs": 349.24
+    "openMs": 326.357
   },
+  "functions": 37,
   "edits": 40,
   "incremental": {
-    "medianMs": 8.458,
+    "medianMs": 7.988,
     "ci95": [
-      7.967,
-      9.542
+      7.439,
+      8.285
     ],
     "medianCells": 162,
     "maxCells": 162
   },
   "full": {
-    "medianMs": 128.455,
+    "medianMs": 127.483,
     "ci95": [
-      125.182,
-      133.58
+      123.211,
+      129.454
     ],
     "cells": 17220
   },
   "speedup": {
-    "median": 15.188,
+    "median": 15.959,
     "ci95": [
-      13.462,
-      16.361
+      15.06,
+      17.085
     ]
   },
   "mismatches": 0,
