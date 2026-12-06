@@ -1,0 +1,92 @@
+// Runtime values and spreadsheet errors.
+export type ErrorCode = '#DIV/0!' | '#REF!' | '#NAME?' | '#VALUE!' | '#N/A' | '#NUM!' | '#ERROR!';
+
+export class CellError {
+  constructor(public code: ErrorCode, public message: string) {}
+  toString() {
+    return this.code;
+  }
+}
+
+export type Scalar = number | string | boolean | null | CellError; // null = empty cell
+
+export const isError = (v: unknown): v is CellError => v instanceof CellError;
+
+export const ERR = {
+  div0: () => new CellError('#DIV/0!', 'Division by zero.'),
+  ref: (msg = 'Reference does not exist.') => new CellError('#REF!', msg),
+  circular: () => new CellError('#REF!', 'Circular dependency detected.'),
+  name: (fn: string) => new CellError('#NAME?', 'Unknown function: ' + fn + '.'),
+  value: (msg = 'Wrong type of value.') => new CellError('#VALUE!', msg),
+  na: (msg = 'No match found.') => new CellError('#N/A', msg),
+  num: (msg = 'Number out of range.') => new CellError('#NUM!', msg),
+  parse: (msg: string) => new CellError('#ERROR!', msg),
+};
+
+/** Formats a number the way a spreadsheet shows it in General format (15 significant digits). */
+export function numberToText(n: number): string {
+  if (!isFinite(n)) return n > 0 ? '#NUM!' : '#NUM!';
+  if (Number.isInteger(n) && Math.abs(n) < 1e15) return String(n);
+  let s = n.toPrecision(15);
+  if (s.includes('e')) {
+    const [m, e] = s.split('e');
+    const mm = m.includes('.') ? m.replace(/0+$/, '').replace(/\.$/, '') : m;
+    return mm + 'E' + (e.startsWith('-') ? e : '+' + e.replace('+', ''));
+  }
+  if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  return s;
+}
+
+export function toText(v: Scalar): string | CellError {
+  if (isError(v)) return v;
+  if (v === null) return '';
+  if (typeof v === 'number') return numberToText(v);
+  if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
+  return v;
+}
+
+const NUMERIC = /^\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*%?\s*$/;
+
+/** Parses user text as a number ("12", "-3.5", "1e3", "15%"); null if not numeric. */
+export function parseNumber(s: string): number | null {
+  if (!NUMERIC.test(s)) return null;
+  const t = s.trim();
+  if (t.endsWith('%')) return parseFloat(t.slice(0, -1)) / 100;
+  return parseFloat(t);
+}
+
+export function toNumber(v: Scalar): number | CellError {
+  if (isError(v)) return v;
+  if (v === null) return 0;
+  if (typeof v === 'number') return v;
+  if (typeof v === 'boolean') return v ? 1 : 0;
+  if (v === '') return 0;
+  const n = parseNumber(v);
+  return n === null ? ERR.value('"' + v + '" is text, not a number.') : n;
+}
+
+export function toBool(v: Scalar): boolean | CellError {
+  if (isError(v)) return v;
+  if (v === null) return false;
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'number') return v !== 0;
+  const u = v.toUpperCase();
+  if (u === 'TRUE') return true;
+  if (u === 'FALSE') return false;
+  return ERR.value('"' + v + '" is not TRUE or FALSE.');
+}
+
+/** Spreadsheet ordering: numbers < text < booleans; text compares case-insensitively. Empty acts as 0 or "". */
+export function compare(a: Scalar, b: Scalar): number {
+  if (a === null) a = typeof b === 'string' ? '' : typeof b === 'boolean' ? false : 0;
+  if (b === null) b = typeof a === 'string' ? '' : typeof a === 'boolean' ? false : 0;
+  const rank = (x: Scalar) => (typeof x === 'number' ? 0 : typeof x === 'string' ? 1 : 2);
+  const ra = rank(a), rb = rank(b);
+  if (ra !== rb) return ra - rb;
+  if (typeof a === 'string' && typeof b === 'string') {
+    const x = a.toLowerCase(), y = b.toLowerCase();
+    return x < y ? -1 : x > y ? 1 : 0;
+  }
+  const x = Number(a), y = Number(b);
+  return x < y ? -1 : x > y ? 1 : 0;
+}
