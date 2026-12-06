@@ -1,0 +1,665 @@
+{
+ "budget-monthly-total": [
+  1873.05
+ ],
+ "budget-remaining": [
+  1650.5,
+  1349.5,
+  55.0166666666667,
+  0.55
+ ],
+ "grade-average": [
+  84.6,
+  65.0,
+  100.0,
+  88.0
+ ],
+ "grade-letter-nested-if": [
+  "A",
+  "B",
+  "C",
+  "F"
+ ],
+ "grade-pass-count": [
+  3.0,
+  74.0,
+  2.0
+ ],
+ "sales-line-totals": [
+  59.97,
+  45.0,
+  250.0,
+  354.97,
+  440.16
+ ],
+ "sales-sumif-by-region": [
+  180.0,
+  250.0,
+  0.0
+ ],
+ "sales-countif-product": [
+  3.0,
+  0.0
+ ],
+ "discount-percent": [
+  68.0,
+  60.0,
+  16.0
+ ],
+ "invoice-vat": [
+  36.0,
+  185.99,
+  186.0,
+  185.9
+ ],
+ "absolute-ref-tax-rate": [
+  10.0,
+  20.0,
+  30.0,
+  60.0
+ ],
+ "mixed-refs": [
+  10.0,
+  21.0,
+  4.0
+ ],
+ "prec-mul-before-add": [
+  14.0,
+  20.0,
+  3.0,
+  2.0
+ ],
+ "prec-power": [
+  18.0,
+  4.0,
+  -8.0,
+  -4.0,
+  0.5
+ ],
+ "prec-concat-vs-arith": [
+  33.0,
+  "x6",
+  15.0
+ ],
+ "prec-comparison-lowest": [
+  true,
+  true,
+  true,
+  false,
+  true,
+  false
+ ],
+ "prec-percent": [
+  "1005%",
+  20.0,
+  0.25,
+  "-10%",
+  "2%"
+ ],
+ "prec-unary-chain": [
+  5.0,
+  5.0,
+  -6.0,
+  5.0,
+  5.0
+ ],
+ "prec-deep-parens": [
+  1.0,
+  7.0
+ ],
+ "number-literals": [
+  1001.0,
+  0.1,
+  0.75,
+  10.0
+ ],
+ "raw-number-inputs": [
+  -3.75,
+  996.251,
+  -7.5
+ ],
+ "coerce-text-number-arith": [
+  2.0,
+  5.0,
+  -3.0,
+  2.5
+ ],
+ "coerce-bool-arith": [
+  2.0,
+  5.0,
+  10.0,
+  1.0
+ ],
+ "coerce-number-concat": [
+  "3.5kg",
+  1020.0,
+  "v-2",
+  6.0
+ ],
+ "coerce-value-error": [
+  {
+   "error": "#VALUE!"
+  },
+  {
+   "error": "#VALUE!"
+  },
+  {
+   "error": "#VALUE!"
+  },
+  {
+   "error": "#VALUE!"
+  }
+ ],
+ "compare-num-vs-text": [
+  false,
+  true,
+  true
+ ],
+ "bool-compare": [
+  true,
+  "big",
+  false
+ ],
+ "empty-as-zero": [
+  5.0,
+  0.0,
+  0.0
+ ],
+ "empty-as-empty-string": [
+  "x",
+  0.0,
+  null
+ ],
+ "empty-compare": [
+  true,
+  true,
+  "blank",
+  true
+ ],
+ "empty-reference-result": [
+  1.0
+ ],
+ "count-functions-mixed": [
+  3.0,
+  6.0,
+  2.0
+ ],
+ "countblank-simple": [
+  3.0
+ ],
+ "aggregate-ignores-text": [
+  12.0,
+  4.0,
+  -2.0,
+  10.0,
+  3.0,
+  -80.0
+ ],
+ "aggregate-multiple-args": [
+  17.0,
+  3.0,
+  0.5,
+  3.0,
+  12.0,
+  5.0
+ ],
+ "sum-empty-range": [
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "average-empty-div0": [
+  {
+   "error": "#DIV/0!"
+  }
+ ],
+ "median-even-odd": [
+  4.0,
+  5.0,
+  4.0
+ ],
+ "product-basic": [
+  -3.0,
+  -60.0
+ ],
+ "range-2d": [
+  45.0,
+  4.0,
+  9.0,
+  9.0
+ ],
+ "range-reversed-corners": [
+  10.0
+ ],
+ "round-family": [
+  3.0,
+  -3.0,
+  1200.0,
+  1.3,
+  -1.3,
+  -1.2,
+  3.142,
+  980.0
+ ],
+ "int-abs-mod": [
+  3.0,
+  -4.0,
+  4.5,
+  1.0,
+  2.0,
+  -2.0,
+  1.5
+ ],
+ "sqrt-power": [
+  4.0,
+  1.4142135623731,
+  1024.0,
+  3.0,
+  0.25,
+  7.0
+ ],
+ "float-addition": [
+  0.3,
+  0.3
+ ],
+ "and-or-not": [
+  true,
+  true,
+  true,
+  false,
+  false
+ ],
+ "and-or-numbers": [
+  true,
+  false,
+  true,
+  true
+ ],
+ "if-lazy-branch": [
+  1.0,
+  2.0,
+  "yes",
+  6.0
+ ],
+ "if-error-condition": [
+  {
+   "error": "#DIV/0!"
+  }
+ ],
+ "iferror-variants": [
+  "div",
+  "val",
+  5.0,
+  -1.0,
+  "name"
+ ],
+ "criteria-operators": [
+  2.0,
+  4.0,
+  1.0,
+  3.0,
+  2.0,
+  3.0,
+  2.0
+ ],
+ "criteria-not-equal-text": [
+  2.0,
+  2.0
+ ],
+ "criteria-from-cell": [
+  2.0,
+  10.0,
+  7.0
+ ],
+ "sumif-no-sum-range": [
+  60.0,
+  0.0
+ ],
+ "averageif-sum-range": [
+  25.0,
+  {
+   "error": "#DIV/0!"
+  }
+ ],
+ "countif-numeric-criteria-on-mixed": [
+  2.0,
+  1.0
+ ],
+ "countif-decimal-criteria": [
+  2.0,
+  0.75,
+  1.0
+ ],
+ "vlookup-exact": [
+  0.8,
+  "fruit",
+  {
+   "error": "#N/A"
+  }
+ ],
+ "vlookup-approx-tax-bracket": [
+  0.1,
+  0.3,
+  0.3,
+  {
+   "error": "#N/A"
+  },
+  0.0
+ ],
+ "vlookup-numeric-exact": [
+  "Cy",
+  "Bob"
+ ],
+ "vlookup-iferror": [
+  "missing"
+ ],
+ "index-basic": [
+  6.0,
+  2.0,
+  4.0,
+  3.0
+ ],
+ "index-out-of-range": [
+  {
+   "error": "#REF!"
+  }
+ ],
+ "match-exact": [
+  3.0,
+  {
+   "error": "#N/A"
+  },
+  2.0
+ ],
+ "match-approx": [
+  2.0,
+  4.0,
+  {
+   "error": "#N/A"
+  },
+  4.0
+ ],
+ "match-horizontal": [
+  3.0
+ ],
+ "index-match-combo": [
+  "Bob",
+  "none"
+ ],
+ "text-concatenate": [
+  "John Smith",
+  "Age: 42",
+  "John, Smith",
+  "JohnSmith42"
+ ],
+ "text-case": [
+  "HELLO WORLD 123",
+  "hello world 123",
+  "MIXEDCASE"
+ ],
+ "text-trim": [
+  "lots of space",
+  13.0,
+  23.0
+ ],
+ "text-left-right-mid": [
+  "Spread",
+  "sheet",
+  "she",
+  "S",
+  "t",
+  "heet",
+  "Spreadsheet",
+  null
+ ],
+ "text-functions-on-numbers": [
+  12.0,
+  5.0,
+  346.0,
+  46.0
+ ],
+ "text-len-variants": [
+  0.0,
+  2.0,
+  5.0,
+  3.0
+ ],
+ "text-build-initials": [
+  "A.L.",
+  "Ada"
+ ],
+ "nested-functions": [
+  12.12,
+  4.0,
+  "OK",
+  5.0
+ ],
+ "nested-lookup-in-math": [
+  42.0
+ ],
+ "function-name-case": [
+  3.0,
+  2.0,
+  3.0
+ ],
+ "whitespace-in-formula": [
+  10.0,
+  5.0
+ ],
+ "chain-25-linear": [
+  325.0,
+  650.0,
+  91.0
+ ],
+ "chain-30-upward": [
+  31.7261859434299,
+  8.35449633883131
+ ],
+ "chain-fibonacci": [
+  832040.0,
+  6765.0
+ ],
+ "diamond-dependencies": [
+  29.0
+ ],
+ "forward-reference": [
+  22.0
+ ],
+ "cross-sheet-basic": [
+  15.0
+ ],
+ "cross-sheet-quoted-range": [
+  21.0,
+  12.0
+ ],
+ "cross-sheet-back-and-forth": [
+  6.0,
+  12.0
+ ],
+ "cross-sheet-lookup": [
+  12.0,
+  12.75
+ ],
+ "cross-sheet-absolute": [
+  12.0
+ ],
+ "cross-sheet-empty-cell": [
+  1.0
+ ],
+ "cross-sheet-chain-24": [
+  12286.0,
+  6143.0
+ ],
+ "err-div0": [
+  {
+   "error": "#DIV/0!"
+  },
+  {
+   "error": "#DIV/0!"
+  },
+  {
+   "error": "#DIV/0!"
+  },
+  {
+   "error": "#DIV/0!"
+  }
+ ],
+ "err-div0-propagates": [
+  {
+   "error": "#DIV/0!"
+  },
+  {
+   "error": "#DIV/0!"
+  },
+  {
+   "error": "#DIV/0!"
+  },
+  {
+   "error": "#DIV/0!"
+  }
+ ],
+ "err-in-range-aggregate": [
+  {
+   "error": "#VALUE!"
+  },
+  {
+   "error": "#VALUE!"
+  },
+  2.0
+ ],
+ "err-name-unknown-function": [
+  {
+   "error": "#NAME?"
+  },
+  {
+   "error": "#NAME?"
+  },
+  {
+   "error": "#NAME?"
+  }
+ ],
+ "err-value-sqrt-text": [
+  {
+   "error": "#VALUE!"
+  },
+  {
+   "error": "#VALUE!"
+  },
+  {
+   "error": "#VALUE!"
+  }
+ ],
+ "err-na-lookup": [
+  {
+   "error": "#N/A"
+  },
+  {
+   "error": "#N/A"
+  },
+  {
+   "error": "#N/A"
+  }
+ ],
+ "err-first-wins": [
+  {
+   "error": "#DIV/0!"
+  }
+ ],
+ "err-ref-index": [
+  {
+   "error": "#REF!"
+  }
+ ],
+ "err-iferror-recovers-chain": [
+  10.0,
+  20.0
+ ],
+ "circ-self": [
+  {
+   "error": "CIRCULAR"
+  },
+  5.0
+ ],
+ "circ-two-cell": [
+  {
+   "error": "CIRCULAR"
+  },
+  {
+   "error": "CIRCULAR"
+  }
+ ],
+ "circ-three-cell": [
+  {
+   "error": "CIRCULAR"
+  },
+  {
+   "error": "CIRCULAR"
+  },
+  {
+   "error": "CIRCULAR"
+  },
+  10.0
+ ],
+ "circ-three-cell-downstream": [
+  {
+   "error": "CIRCULAR"
+  },
+  {
+   "error": "CIRCULAR"
+  },
+  42.0
+ ],
+ "circ-range-includes-self": [
+  {
+   "error": "CIRCULAR"
+  }
+ ],
+ "circ-cross-sheet": [
+  {
+   "error": "CIRCULAR"
+  },
+  {
+   "error": "CIRCULAR"
+  },
+  {
+   "error": "CIRCULAR"
+  },
+  3.0
+ ],
+ "circ-long-loop": [
+  {
+   "error": "CIRCULAR"
+  },
+  {
+   "error": "CIRCULAR"
+  },
+  2.0
+ ],
+ "text-cell-raw": [
+  "hello",
+  true,
+  false
+ ],
+ "boolean-literals-ops": [
+  true,
+  2.0,
+  true
+ ],
+ "power-function-vs-operator": [
+  true,
+  10.0
+ ],
+ "commission-table": [
+  960.0,
+  400.0,
+  1240.0,
+  2600.0,
+  2.0
+ ],
+ "weighted-grade": [
+  83.0,
+  83.0,
+  1.0
+ ]
+}
