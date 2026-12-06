@@ -77,9 +77,9 @@
   0.5
  ],
  "prec-concat-vs-arith": [
-  33.0,
+  "33",
   "x6",
-  15.0
+  "15"
  ],
  "prec-comparison-lowest": [
   true,
@@ -90,11 +90,11 @@
   false
  ],
  "prec-percent": [
-  "1005%",
+  10.05,
   20.0,
   0.25,
-  "-10%",
-  "2%"
+  -0.1,
+  0.02
  ],
  "prec-unary-chain": [
   5.0,
@@ -132,7 +132,7 @@
  ],
  "coerce-number-concat": [
   "3.5kg",
-  1020.0,
+  "1020",
   "v-2",
   6.0
  ],
@@ -414,7 +414,7 @@
   null
  ],
  "text-functions-on-numbers": [
-  12.0,
+  "12",
   5.0,
   346.0,
   46.0

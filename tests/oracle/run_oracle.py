@@ -22,42 +22,54 @@ for case in cases:
             ws[ref] = raw
     p = os.path.join(tmp, case['id'] + '.xlsx'); wb.save(p); files.append(p)
 
-flt = 'csv:Text - txt - csv (StarCalc):44,34,UTF8,1,,0,false,true,false,false,false,-1'
-for i in range(0, len(files), 40):
-    subprocess.run(['soffice', '--headless', '--norestore', '--convert-to', flt, '--outdir', out] + files[i:i+40], check=True, capture_output=True, timeout=600)
+# Two exports of LibreOffice's own results: xlsx keeps value types (text "12" vs number 12);
+# csv keeps LibreOffice's error codes (Err:522 = circular reference), which xlsx turns into #VALUE!.
+outcsv = os.path.join(tmp, 'outcsv'); os.makedirs(outcsv)
+for flt, d in (('xlsx:Calc MS Excel 2007 XML', out), ('csv:Text - txt - csv (StarCalc):44,34,UTF8,1,,0,false,true,false,false,false,-1', outcsv)):
+    for i in range(0, len(files), 40):
+        subprocess.run(['soffice', '--headless', '--norestore', '--convert-to', flt, '--outdir', d] + files[i:i+40], check=True, capture_output=True, timeout=600)
 
-def read_sheet(case_id, sheet, multi):
-    cands = [os.path.join(out, case_id + '-' + sheet + '.csv'), os.path.join(out, case_id + '.csv')]
-    for c in cands:
+def csv_text(case_id, sheet, ref):
+    for c in (os.path.join(outcsv, case_id + '-' + sheet + '.csv'), os.path.join(outcsv, case_id + '.csv')):
         if os.path.exists(c):
-            return list(csv.reader(open(c, encoding='utf-8')))
-    return None
+            rows = list(csv.reader(open(c, encoding='utf-8')))
+            col, row = a1(ref)
+            ci = 0
+            for ch in col: ci = ci * 26 + (ord(ch) - 64)
+            ci -= 1
+            if row - 1 < len(rows) and ci < len(rows[row - 1]): return rows[row - 1][ci]
+            return ''
+    return ''
 
-def norm(s):
-    if s is None: return None
-    if s == '': return None
-    if s.startswith('Err:522') or s.startswith('Err:523'): return {'error': 'CIRCULAR'}
-    if s.startswith('#') or s.startswith('Err:'): return {'error': s}
-    if s in ('TRUE', 'FALSE'): return s == 'TRUE'
-    try:
-        return float(s)
-    except ValueError:
-        return s
+from openpyxl import load_workbook
+_books = {}
+def cell_value(case_id, sheet, ref):
+    if case_id not in _books:
+        _books[case_id] = load_workbook(os.path.join(out, case_id + '.xlsx'), data_only=True)
+    c = _books[case_id][sheet][ref]
+    return c.value, c.data_type
+
+def norm(v, t):
+    # types come from LibreOffice's own saved results (xlsx cached values), not from text
+    if v is None or v == '': return None
+    if t == 'e' or (isinstance(v, str) and (v.startswith('Err:') or v in ('#DIV/0!','#REF!','#NAME?','#VALUE!','#N/A','#NUM!'))):
+        s = str(v)
+        if s.startswith('Err:522') or s.startswith('Err:523'): return {'error': 'CIRCULAR'}
+        return {'error': s}
+    if isinstance(v, bool): return v
+    if isinstance(v, (int, float)): return float(v)
+    return v
 
 expected = {}
 for case in cases:
     multi = len(case['sheets']) > 1
     vals = []
     for sheet, ref in case['check']:
-        rows = read_sheet(case['id'], sheet, multi)
-        col, row = a1(ref)
-        ci = 0
-        for ch in col: ci = ci * 26 + (ord(ch) - 64)
-        ci -= 1
-        v = None
-        if rows is not None and row - 1 < len(rows) and ci < len(rows[row - 1]):
-            v = rows[row - 1][ci]
-        vals.append(norm(v))
+        v, t = cell_value(case['id'], sheet, ref)
+        s = csv_text(case['id'], sheet, ref)
+        if s.startswith('Err:522') or s.startswith('Err:523'): vals.append({'error': 'CIRCULAR'})
+        elif s.startswith('Err:'): vals.append({'error': s})
+        else: vals.append(norm(v, t))
     expected[case['id']] = vals
 json.dump(expected, open(os.path.join(HERE, 'expected.json'), 'w'), indent=1)
 ver = subprocess.run(['soffice', '--version'], capture_output=True, text=True).stdout.strip()
