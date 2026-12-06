@@ -170,7 +170,7 @@ export default function Dossier() {
           <div><b>{n.speedup.median.toFixed(1)}×</b><span>faster than recomputing all {full.cells.toLocaleString('en-US')} formulas ({ms(full.medianMs)} ms), CI {n.speedup.ci95[0].toFixed(1)}–{n.speedup.ci95[1].toFixed(1)}×</span></div>
           <div><b>{n.oracle?.matched}/{n.oracle?.cases}</b><span>held-out formula cases that match LibreOffice Calc</span></div>
         </div>
-        <p className="fine">Measured with <code>npm run numbers</code> on {n.machine.cores} cores ({n.machine.cpu}, Node {n.machine.node}), {n.edits} seeded edits to real cells, bootstrap confidence intervals. Values after every incremental edit were compared with a full recomputation: {n.mismatches} mismatches. You can rerun the comparison in your own browser on the <a href="/bench">benchmark page</a>.</p>
+        <p className="fine">Measured with <code>npm run numbers</code> on {n.machine.cores} cores ({n.machine.cpu}, Node {n.machine.node}), {n.edits} seeded edits to real cells, bootstrap confidence intervals. Values after every incremental edit were compared with a full recomputation: {n.mismatches} mismatches. You can rerun the comparison in your own browser on the <a href="/bench">benchmark page</a>, or watch the <a href="/walkthrough.mp4">walkthrough video</a> (no sound).</p>
 
         <nav className="toc" aria-label="Contents">
           <a href="#dissect">1 Reference dissected</a><a href="#visual">2 Visual system</a><a href="#state">3 Components, state, persistence</a>
