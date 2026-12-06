@@ -21,13 +21,17 @@ function useStore(s: DeckStore) { useSyncExternalStore(s.subscribe, s.getVersion
 type Item = { label: string; keys?: string; run: () => void; off?: boolean } | 'sep';
 function Menu({ label, items, open, setOpen }: { label: string; items: Item[]; open: string | null; setOpen: (v: string | null) => void }) {
   const on = open === label;
+  const btn = useRef<HTMLButtonElement>(null);
+  // fixed to the button's rect, so the sideways-scrolling menu bar on a phone cannot clip it
+  const r = on && btn.current ? btn.current.getBoundingClientRect() : null;
+  const pos = r ? { position: 'fixed' as const, top: r.bottom, left: Math.max(4, Math.min(r.left, innerWidth - 254)), maxHeight: innerHeight - r.bottom - 8, overflowY: 'auto' as const } : undefined;
   return (
     <div className="smenu">
-      <button type="button" className={'smenu-btn' + (on ? ' on' : '')} aria-haspopup="menu" aria-expanded={on}
+      <button ref={btn} type="button" className={'smenu-btn' + (on ? ' on' : '')} aria-haspopup="menu" aria-expanded={on}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setOpen(on ? null : label)} onMouseEnter={() => open && setOpen(label)}>{label}</button>
       {on && (
-        <div className="smenu-pop" role="menu">
+        <div className="smenu-pop" role="menu" style={pos}>
           {items.map((it, i) => it === 'sep' ? <div key={i} className="smenu-sep" /> : (
             <button key={i} type="button" role="menuitem" disabled={it.off} onMouseDown={(e) => e.preventDefault()} onClick={() => { setOpen(null); it.run(); }}>
               <span>{it.label}</span>{it.keys && <kbd>{it.keys}</kbd>}
@@ -73,7 +77,7 @@ function Toolbar({ s }: { s: DeckStore }) {
       {T({ t: 'Undo (' + MOD + 'Z)', icon: <Undo2 size={17} />, run: () => s.undo(), off: !s.canUndo() })}
       {T({ t: 'Redo (' + MOD + 'Y)', icon: <Redo2 size={17} />, run: () => s.redo(), off: !s.canRedo() })}
       <span className="tsep" />
-      {T({ t: 'Text box', icon: <Type size={17} />, run: () => s.addText() })}
+      {T({ t: 'Text box (click or drag on the slide)', icon: <Type size={17} />, run: () => { s.drawTool = s.drawTool === 'text' ? null : 'text'; s.emit(); }, pressed: s.drawTool === 'text' })}
       {T({ t: 'Rectangle (drag on the slide)', icon: <Square size={17} />, run: () => { s.drawTool = s.drawTool === 'rect' ? null : 'rect'; s.emit(); }, pressed: s.drawTool === 'rect' })}
       {T({ t: 'Ellipse (drag on the slide)', icon: <Circle size={17} />, run: () => { s.drawTool = s.drawTool === 'ellipse' ? null : 'ellipse'; s.emit(); }, pressed: s.drawTool === 'ellipse' })}
       {T({ t: 'Chart from Sheets', icon: <BarChart3 size={17} />, run: () => { s.dialog = 'link'; s.emit(); } })}
@@ -132,7 +136,10 @@ function LinkDialog({ s }: { s: DeckStore }) {
   const [header, setHeader] = useState('');
   const [err, setErr] = useState('');
   useEffect(() => { sheetsDoc(true).then((d) => setNames(d.wb.sheets.map((x) => x.name))).catch((e) => setErr(e.message)); }, []);
-  const go = async () => { setErr(''); const e = await s.insertLinked(kind, { sheet, range: range.trim(), ...(kind === 'table' && header.trim() ? { header: header.trim() } : {}) }); if (e) setErr(e); };
+  // checked as you type, so a typo shows next to the field before Insert
+  const bad = /^\s*[A-Za-z]{1,3}[1-9]\d*\s*:\s*[A-Za-z]{1,3}[1-9]\d*\s*$/.test(range) ? '' : range.trim() ? 'A range is two corners, like A3:C29.' : 'Type the range to show, like A3:C29.';
+  const badH = kind === 'table' && header.trim() && !/^\s*[A-Za-z]{1,3}[1-9]\d*\s*$/.test(header) ? 'The header row is one cell, like A3.' : '';
+  const go = async () => { if (bad || badH) return; setErr(''); const e = await s.insertLinked(kind, { sheet, range: range.trim(), ...(kind === 'table' && header.trim() ? { header: header.trim() } : {}) }); if (e) setErr(e); };
   return (
     <div className="dlg-back" onMouseDown={() => { s.dialog = null; s.emit(); }}>
       <div className="dlg" role="dialog" aria-modal="true" aria-labelledby="ld-h" onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') { s.dialog = null; s.emit(); } e.stopPropagation(); }}>
@@ -143,11 +150,13 @@ function LinkDialog({ s }: { s: DeckStore }) {
           <button type="button" role="radio" aria-checked={kind === 'table'} className={kind === 'table' ? 'on' : ''} onClick={() => { setKind('table'); setRange('A24:D29'); setHeader('A3'); }}><Table2 size={15} /> Table</button>
         </div>
         <label>Sheet<select value={sheet} onChange={(e) => setSheet(e.target.value)}>{(names.length ? names : [sheet]).map((n) => <option key={n}>{n}</option>)}</select></label>
-        <label>Range<input value={range} onChange={(e) => setRange(e.target.value)} placeholder="A3:C29" autoFocus spellCheck={false} /></label>
-        {kind === 'table' && <label>Header row (optional)<input value={header} onChange={(e) => setHeader(e.target.value)} placeholder="A3" spellCheck={false} /></label>}
+        <label>Range<input value={range} onChange={(e) => { setRange(e.target.value); setErr(''); }} onKeyDown={(e) => { if (e.key === 'Enter') void go(); }} placeholder="A3:C29" autoFocus spellCheck={false} aria-invalid={!!bad} aria-describedby="ld-rerr" /></label>
+        {bad && <p className="err field-err" id="ld-rerr">{bad}</p>}
+        {kind === 'table' && <label>Header row (optional)<input value={header} onChange={(e) => { setHeader(e.target.value); setErr(''); }} placeholder="A3" spellCheck={false} aria-invalid={!!badH} /></label>}
+        {badH && <p className="err field-err">{badH}</p>}
         <p className="hint">{kind === 'chart' ? 'First row: series names. First column: labels. Up to 60 rows and 6 value columns.' : 'Up to 20 rows and 8 columns.'}</p>
         {err && <p className="err" role="alert">{err}</p>}
-        <div className="dlg-act"><button type="button" className="ghost" onClick={() => { s.dialog = null; s.emit(); }}>Cancel</button><button type="button" className="primary" onClick={go}>Insert</button></div>
+        <div className="dlg-act"><button type="button" className="ghost" onClick={() => { s.dialog = null; s.emit(); }}>Cancel</button><button type="button" className="primary" onClick={go} disabled={!!(bad || badH)}>Insert</button></div>
       </div>
     </div>
   );
@@ -343,7 +352,7 @@ export function SlidesApp() {
       else if (mod && key === 'ArrowDown') s.order(e.shiftKey ? 'back' : -1);
       else if (key.startsWith('Arrow') && s.sel.size && !mod) s.nudge(key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0, key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0);
       else if ((key === 'Delete' || key === 'Backspace') && s.sel.size) s.remove();
-      else if (key === 'Enter' && s.drawTool) { const dt = s.drawTool; s.drawTool = null; s.addShape(dt); }
+      else if (key === 'Enter' && s.drawTool) { const dt = s.drawTool; s.drawTool = null; if (dt === 'text') s.addText(); else s.addShape(dt); }
       else if (key === 'Enter' && s.sel.size === 1 && s.selected[0].type !== 'chart' && s.selected[0].type !== 'table') s.startEdit([...s.sel][0]);
       else if (key === 'Escape') { if (s.drawTool) { s.drawTool = null; s.emit(); } else s.select([]); setMenu(null); }
       else if (key === 'Tab' && s.sel.size && (t === document.body || !!t.closest('.stage'))) { const a = s.slide.els; if (!a.length) return; const i = s.sel.size === 1 ? a.findIndex((x) => s.sel.has(x.id)) : -1; s.select([a[(i + (e.shiftKey ? -1 : 1) + a.length + (i < 0 && e.shiftKey ? 1 : 0)) % a.length].id]); }
@@ -421,7 +430,7 @@ export function SlidesApp() {
       { label: 'Select all', keys: MOD + 'A', run: () => s.select(s.slide.els.map((x) => x.id)) },
     ]],
     ['Insert', [
-      { label: 'Text box', run: () => s.addText() },
+      { label: 'Text box', run: () => { s.drawTool = 'text'; s.emit(); s.say('Click or drag on the slide to place the text box; Enter puts it in the middle.', 3000); } },
       { label: 'Rectangle', run: () => { s.drawTool = 'rect'; s.emit(); s.say('Drag on the slide to draw; click or press Enter for the default size.', 3000); } },
       { label: 'Ellipse', run: () => { s.drawTool = 'ellipse'; s.emit(); s.say('Drag on the slide to draw; click or press Enter for the default size.', 3000); } },
       'sep',

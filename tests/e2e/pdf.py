@@ -79,7 +79,7 @@ async def main():
             used.add(best[1]); maxd = max(maxd, best[0])
             if best[0] <= 1: within += 1
             else: worst.append({'slide': i + 1, 'word': w['w'], 'd': round(best[0], 2)})
-    out = {'pages': len(pages), 'slides': len(screen), 'words': total, 'within1px': within, 'unmatched': unmatched, 'maxDy': round(maxd, 3), 'off': worst[:40]}
+    out = {'pages': len(pages), 'slides': len(screen), 'words': total, 'within1px': within, 'unmatched': unmatched, 'maxDy': round(maxd, 3), 'off': [w for w in worst if w['d'] is None or w['d'] > 1][:40]}
     print(json.dumps(out, ensure_ascii=False, indent=1))
     if OUT: json.dump(out, open(OUT, 'w'), ensure_ascii=False, indent=1)
 

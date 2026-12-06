@@ -19,6 +19,7 @@ export interface El {
   valign: 'top' | 'middle' | 'bottom';
   mono?: boolean;
   href?: string;
+  ph?: string; // grey hint shown in the editor while the box is empty (never in present or PDF)
   paras: Paras;
   link?: Link;
   chart?: ChartSnap;

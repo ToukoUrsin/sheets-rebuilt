@@ -28,7 +28,7 @@ export class DeckStore {
   toast: { id: number; text: string } | null = null;
   present: number | null = null;
   explode = false;
-  drawTool: 'rect' | 'ellipse' | null = null; // armed by the toolbar: the next drag on the slide draws this shape
+  drawTool: 'rect' | 'ellipse' | 'text' | null = null; // armed by the toolbar: the next drag on the slide draws this shape
   live = new Map<string, Live>();
   linkError = '';
   dialog: 'shortcuts' | 'link' | 'open' | null = null;
@@ -167,7 +167,7 @@ export class DeckStore {
   }
   newDeck() {
     this.stopEdit();
-    this.deck = { v: 1, title: 'Untitled presentation', slides: [{ id: uid(), bg: '#ffffff', els: [text(80, 180, 800, 90, [para('Click twice to add a title', { b: true })], { size: 44, align: 'center' }), text(80, 290, 800, 50, [para('Subtitle')], { size: 22, color: '#59636e', align: 'center' })] }] };
+    this.deck = { v: 1, title: 'Untitled presentation', slides: [{ id: uid(), bg: '#ffffff', els: [text(80, 180, 800, 90, [para('', { b: true })], { size: 44, align: 'center', ph: 'Click to add title' }), text(80, 290, 800, 50, [para('')], { size: 22, color: '#59636e', align: 'center', ph: 'Click to add subtitle' })] }] };
     this.cur = 0; this.sel.clear(); this.undoStack = []; this.redoStack = [];
     this.id = uid(); history.pushState(null, '', '/d/' + this.id);
     this.dirty = true; this.flush(); this.refreshLinks(false); this.emit();
@@ -212,7 +212,10 @@ export class DeckStore {
   // ---------- element commands ----------
   add(e: El) { this.stopEdit(); this.change('Insert ' + (e.type === 'text' ? 'text box' : e.type), (d) => d.slides[this.cur].els.push(e)); this.sel = new Set([e.id]); this.emit(); }
   addText() { const e = text(330, 230, 300, 56, [[{ t: '' }]], { size: 20 }); this.add(e); this.startEdit(e.id, 0, true); }
-  addShapeAt(t: 'rect' | 'ellipse', x: number, y: number, w: number, h: number) { this.drawTool = null; this.add(shape(t, Math.round(x), Math.round(y), Math.round(w), Math.round(h), t === 'rect' ? '#1f6feb' : '#be185d')); }
+  addShapeAt(t: 'rect' | 'ellipse' | 'text', x: number, y: number, w: number, h: number) {
+    this.drawTool = null;
+    if (t === 'text') { const e = text(Math.round(x), Math.round(y), Math.round(w), Math.round(h), [[{ t: '' }]], { size: 20 }); this.add(e); this.startEdit(e.id, 0, true); return; }
+    this.add(shape(t, Math.round(x), Math.round(y), Math.round(w), Math.round(h), t === 'rect' ? '#1f6feb' : '#be185d')); }
   addShape(t: 'rect' | 'ellipse') { this.add(shape(t, t === 'rect' ? 380 : 410, 200, t === 'rect' ? 200 : 140, 140, t === 'rect' ? '#1f6feb' : '#be185d')); }
   remove() {
     if (!this.sel.size) return;
@@ -251,7 +254,7 @@ export class DeckStore {
   // ---------- slide commands ----------
   addSlide() {
     this.stopEdit();
-    const s: Slide = { id: uid(), bg: '#ffffff', els: [text(64, 40, 832, 64, [para('Title', { b: true })], { size: 34 }), text(64, 120, 832, 360, [para('Text')], { size: 20 })] };
+    const s: Slide = { id: uid(), bg: '#ffffff', els: [text(64, 40, 832, 64, [para('', { b: true })], { size: 34, ph: 'Click to add title' }), text(64, 120, 832, 360, [para('')], { size: 20, ph: 'Click to add text' })] };
     this.change('New slide', (d) => d.slides.splice(this.cur + 1, 0, s));
     this.go(this.cur + 1);
   }

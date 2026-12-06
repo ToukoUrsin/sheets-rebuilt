@@ -49,14 +49,14 @@
   },
   "tests": {
     "files": 5,
-    "passed": 201,
+    "passed": 202,
     "failed": 0
   },
   "slides": {
     "suite": {
-      "cases": 26,
-      "passed": 76,
-      "total": 76,
+      "cases": 29,
+      "passed": 85,
+      "total": 85,
       "engines": [
         "Chromium 156",
         "WebKit 27",
@@ -64,8 +64,8 @@
       ]
     },
     "pdf": {
-      "words": 2007,
-      "within1px": 1990,
+      "words": 2017,
+      "within1px": 2000,
       "unmatched": 2,
       "maxOff": 5.212
     },

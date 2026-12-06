@@ -229,3 +229,12 @@
 @media (max-width: 900px) { .mobile-label { display: block; text-align: center; font-size: 11px; color: var(--s-muted); padding: 2px 0 4px; background: #fff; } }
 .present-label { position: fixed; right: 12px; bottom: 8px; font-size: 11px; color: rgba(255,255,255,.45); pointer-events: none; }
 .ex-clone { font-size: 11px !important; color: #8a929c !important; }
+
+/* placeholder hint: only on the editing stage, never in the filmstrip, present mode or the PDF */
+.tx-ph { display: none; }
+.stage .tx-ph { display: block; position: absolute; inset: 0; padding: inherit; color: #80868b; pointer-events: none; font-weight: inherit; }
+.stage .tx.v-middle .tx-ph { display: flex; flex-direction: column; justify-content: center; }
+.stage .tx.v-bottom .tx-ph { display: flex; flex-direction: column; justify-content: flex-end; }
+.dlg .field-err { margin: -4px 0 6px; font-size: 13px; }
+.dlg input[aria-invalid="true"] { border-color: #c5221f; }
+.dlg .primary:disabled { opacity: .5; cursor: default; }

@@ -1,8 +1,8 @@
 {
  "engine": "chromium",
  "version": "156.0.8078.4",
- "passed": 26,
- "total": 26,
+ "passed": 29,
+ "total": 29,
  "skipped": 0,
  "results": [
   {
@@ -10,182 +10,203 @@
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1129
+   "ms": 1238
   },
   {
    "case": "ime_composition_events",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1097
+   "ms": 1121
   },
   {
    "case": "ime_composition_replaces_selection",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1132
+   "ms": 1112
   },
   {
    "case": "ime_real_cdp",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1204
+   "ms": 1197
   },
   {
    "case": "rich_html_paste_is_sanitised",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1309
+   "ms": 1231
   },
   {
    "case": "paste_10000_chars",
    "ok": true,
    "skip": false,
-   "note": "pasted in 84 ms",
-   "ms": 1109
+   "note": "pasted in 74 ms",
+   "ms": 1008
   },
   {
    "case": "paste_over_limit_is_refused",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1110
+   "ms": 1106
   },
   {
    "case": "paste_over_limit_without_editing",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1080
+   "ms": 1021
   },
   {
    "case": "box_grows_to_fit_pasted_text",
    "ok": true,
    "skip": false,
    "note": "grew 50 -> 250 px",
-   "ms": 1257
+   "ms": 1277
   },
   {
    "case": "wrapped_paragraph_then_enter_does_not_overlap",
    "ok": true,
    "skip": false,
    "note": "box 127 px, overlap 0.0 px",
-   "ms": 1810
+   "ms": 1647
   },
   {
    "case": "paste_onto_slide_makes_a_box_that_fits",
    "ok": true,
    "skip": false,
    "note": "new box 354 px tall",
-   "ms": 1196
+   "ms": 1121
   },
   {
    "case": "draw_rectangle_by_drag",
    "ok": true,
    "skip": false,
    "note": "drew 200x120 at 100,360",
-   "ms": 1205
+   "ms": 1201
+  },
+  {
+   "case": "placeholders_show_only_while_empty",
+   "ok": true,
+   "skip": false,
+   "note": "hint shown while empty, gone after typing, model has only typed text",
+   "ms": 1034
+  },
+  {
+   "case": "text_tool_click_places_a_box_there",
+   "ok": true,
+   "skip": false,
+   "note": "box at 120,400 holds the typed text",
+   "ms": 980
+  },
+  {
+   "case": "sheet_edit_survives_an_instant_reload",
+   "ok": true,
+   "skip": false,
+   "note": "Z900 kept reload-91338 through a reload right after Enter",
+   "ms": 4060
   },
   {
    "case": "back_after_first_edit_returns_to_original",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 2388
+   "ms": 2178
   },
   {
    "case": "esc_closes_shortcuts_dialog",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1042
+   "ms": 993
   },
   {
    "case": "emoji_zwj_moves_as_one",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1102
+   "ms": 952
   },
   {
    "case": "rtl_text",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1140
+   "ms": 939
   },
   {
    "case": "delete_across_runs",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1202
+   "ms": 1011
   },
   {
    "case": "bold_with_caret_then_type",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1106
+   "ms": 972
   },
   {
    "case": "enter_and_backspace_join",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1036
+   "ms": 969
   },
   {
    "case": "arrow_up_down_between_lines",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1147
+   "ms": 1001
   },
   {
    "case": "word_jump_and_word_delete",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1085
+   "ms": 995
   },
   {
    "case": "undo_across_slides",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1307
+   "ms": 1177
   },
   {
    "case": "copy_keeps_marks",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1086
+   "ms": 1009
   },
   {
    "case": "empty_new_text_box_disappears",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 946
+   "ms": 911
   },
   {
    "case": "click_places_caret_and_drag_selects",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 1421
+   "ms": 1288
   },
   {
    "case": "persists_after_reload",
    "ok": true,
    "skip": false,
    "note": "",
-   "ms": 2076
+   "ms": 2066
   }
  ]
 }

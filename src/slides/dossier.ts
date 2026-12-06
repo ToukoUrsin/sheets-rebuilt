@@ -116,7 +116,7 @@ export function dossierDeck(): Deck {
   add([
     ...head('2 · Visual system and responsive strategy', 'Tokens first, then three layouts'),
     ...sw.flatMap(([c, l], k) => [shape('rect', 46 + k * 145, 112, 34, 34, c, { radius: 6, stroke: c === '#eef2f6' ? LINE : undefined }), text(84 + k * 145, 110, 108, 40, P(l.split(' ')[0], l.split(' ')[1]), { size: 12, color: INK })]),
-    ...card(46, 168, 280, 196, P('**Type**', 'Inter (OFL), bundled as TrueType so the PDF embeds the same glyphs on every machine.', 'UI 14 / menus 14 / title 18.', 'Slides: 62 cover, 28 titles, 14 to 22 body.'), { size: 13 }),
+    ...card(46, 168, 280, 196, P('**Type**', 'Inter (OFL), bundled as TrueType: Latin text embeds the same glyphs in every PDF; other scripts use system fonts.', 'UI 14 / menus 14 / title 18.', 'Slides: 62 cover, 28 titles, 14 to 22 body.'), { size: 13 }),
     ...card(340, 168, 280, 196, P('**Space and depth**', '4 px grid; toolbar is one 40 px pill; 8 px card radius.', 'Depth: slide sits on a 1+4 px shadow; menus and dialogs on 2+8 px and 12+40 px.'), { size: 13 }),
     ...card(634, 168, 280, 196, P('**Hand-written CSS**', 'No UI kit, no template, no copied styles. Colours, spacing and type are my own neutral set.'), { size: 13 }),
     text(46, 378, 868, 26, P('**1440 → 900 → 390 px**'), { size: 15 }),
@@ -161,7 +161,7 @@ export function dossierDeck(): Deck {
     ), { size: 14, color: '#3d444d' }),
     ...card(510, 104, 404, 300, P(
       '**The hostile-edit suite** (Playwright)',
-      'IME composition (Japanese, and the real Chrome IME), rich HTML paste with a script tag, a 10,000-character paste, emoji ZWJ sequences, Arabic and Hebrew, delete across bold and italic runs, select all then type, undo across slides, word jumps, wrapped paragraphs, drawing a shape, Back, reload.',
+      'IME composition (Japanese, and the real Chrome IME), rich HTML paste with a script tag, a 10,000-character paste, emoji ZWJ sequences, Arabic and Hebrew, delete across bold and italic runs, select all then type, undo across slides, word jumps, wrapped paragraphs, drawing shapes and text boxes, placeholders, Back, reload (deck and sheet).',
       '',
       '**' + suite + '.**',
     ), { size: 14 }),

@@ -14,6 +14,14 @@ function wb1() {
 }
 const code = (x: unknown) => (x instanceof CellError ? x.code : x);
 
+describe('numbers too large to hold stay text', () => {
+  it('1e999 is kept as typed', () => {
+    const { set, v } = wb1();
+    set(0, 0, '1e999'); set(0, 1, '-1e400'); set(0, 2, '1e308');
+    expect(v(0, 0)).toBe('1e999'); expect(v(0, 1)).toBe('-1e400'); expect(v(0, 2)).toBe(1e308);
+  });
+});
+
 describe('bad input never hangs or throws', () => {
   const nasty = [
     '=', '==', '=(', '=)', '=((((', '=1+', '=+', '=*1', '=SUM(,,)', '=A', '=A0', '=ZZZZ1', '=A99999999', '="unclosed',

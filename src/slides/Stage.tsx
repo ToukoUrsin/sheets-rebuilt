@@ -14,7 +14,7 @@ type Drag =
   | { kind: 'move'; p0: { x: number; y: number }; before: string; o: El[]; moved: boolean }
   | { kind: 'resize'; h: string; p0: { x: number; y: number }; before: string; o: El }
   | { kind: 'marquee'; p0: { x: number; y: number }; add: Set<string> }
-  | { kind: 'draw'; t: 'rect' | 'ellipse'; p0: { x: number; y: number }; box: { x: number; y: number; w: number; h: number } | null }
+  | { kind: 'draw'; t: 'rect' | 'ellipse' | 'text'; p0: { x: number; y: number }; box: { x: number; y: number; w: number; h: number } | null }
   | { kind: 'text'; id: string; anchor: number };
 
 // ---------- DOM <-> model positions ----------
@@ -285,7 +285,12 @@ export function Stage({ s }: { s: DeckStore }) {
     if (!d) return;
     if (d.kind === 'draw') {
       // a drag draws that box; a click drops the default size centred on the click
-      if (d.box && d.box.w * scale >= 4 && d.box.h * scale >= 4) s.addShapeAt(d.t, d.box.x, d.box.y, Math.max(8, d.box.w), Math.max(8, d.box.h));
+      if (d.t === 'text') {
+        // a text box is as wide as the drag (or 300 for a click) and starts one line tall; it grows as you type
+        const w = d.box && d.box.w * scale >= 4 ? Math.max(40, d.box.w) : 300, h = d.box && d.box.h * scale >= 4 ? Math.max(40, d.box.h) : 56;
+        const x = d.box && d.box.w * scale >= 4 ? d.box.x : d.p0.x, y = d.box && d.box.h * scale >= 4 ? d.box.y : d.p0.y - 20;
+        s.addShapeAt('text', Math.min(W - w, Math.max(0, x)), Math.min(H - h, Math.max(0, y)), w, h);
+      } else if (d.box && d.box.w * scale >= 4 && d.box.h * scale >= 4) s.addShapeAt(d.t, d.box.x, d.box.y, Math.max(8, d.box.w), Math.max(8, d.box.h));
       else { const w = d.t === 'rect' ? 200 : 140, h = 140; s.addShapeAt(d.t, Math.min(W - w, Math.max(0, d.p0.x - w / 2)), Math.min(H - h, Math.max(0, d.p0.y - h / 2)), w, h); }
       return;
     }
@@ -445,7 +450,7 @@ export function Stage({ s }: { s: DeckStore }) {
             <div key={k} className="handle" data-h={k} style={{ left: b.x + fx * b.w, top: b.y + fy * b.h, cursor: k + '-resize', transform: 'translate(-50%,-50%) scale(' + 1 / scale + ')' }} />
           ))}
           {guides.map((g, i) => <div key={i} className={'sguide ' + g.dir} style={g.dir === 'v' ? { left: g.at, width: Math.max(1, 1 / scale) } : { top: g.at, height: Math.max(1, 1 / scale) }} />)}
-          {drawBox && <div className="drawbox" style={{ left: drawBox.x, top: drawBox.y, width: drawBox.w, height: drawBox.h, borderRadius: s.drawTool === 'ellipse' ? '50%' : 0 }} />}
+          {drawBox && <div className="drawbox" style={{ left: drawBox.x, top: drawBox.y, width: drawBox.w, height: drawBox.h, borderRadius: s.drawTool === 'ellipse' ? '50%' : 0, borderStyle: s.drawTool === 'text' ? 'dotted' : undefined }} />}
           {marquee && <div className="marquee" style={{ left: marquee.x, top: marquee.y, width: marquee.w, height: marquee.h }} />}
         </div>
         {linked.map((e) => {

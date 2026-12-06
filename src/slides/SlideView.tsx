@@ -114,6 +114,7 @@ export function ElView({ e, compose, links }: { e: El; compose?: { at: number; t
   const tx = (
     <div className={'tx v-' + e.valign} style={{ fontSize: e.size, color: e.color, textAlign: e.align === 'left' ? 'start' : e.align }}>
       <TextBody paras={paras} />
+      {e.ph && !compose && paras.every((p) => p.every((r) => !r.t)) && <div className="tx-ph" aria-hidden="true">{e.ph}</div>}
     </div>
   );
   return (

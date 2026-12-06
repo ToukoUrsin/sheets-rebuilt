@@ -53,6 +53,8 @@ export function parseTsv(text: string): string[][] {
 
 const tsvCell = (s: string) => (/[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
 
+const STASH = 'sheets-clone-unsaved';
+
 export class App {
   doc = new Doc();
   history = new History();
@@ -80,6 +82,9 @@ export class App {
   focusGrid: () => void = () => {};
   private listeners = new Set<() => void>();
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
+  // cell writes not yet in IndexedDB: kept so a reload or close in the save window cannot lose them (see stash)
+  private journal: [sheet: number, row: number, col: number, raw: Raw | null][] = [];
+  private base = 0; // savedAt of the copy in IndexedDB that the journal applies to
   private dirtySince = 0;
 
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
@@ -101,6 +106,7 @@ export class App {
     }
     try {
       if (saved) {
+        this.base = saved.savedAt;
         this.doc = Doc.restore(saved);
         this.sheet = this.doc.wb.sheet(saved.active) ? saved.active : this.doc.wb.sheets[0].id;
         this.save = 'saved';
@@ -110,6 +116,7 @@ export class App {
       }
       this.recalc = this.doc.wb.lastStats;
       this.mode = 'ready';
+      this.replayStash();
       // /sheets#Compare!A3:C29 (from a linked chart in the deck) opens on that range
       if (typeof location !== 'undefined' && location.hash.length > 1) { try { this.goTo(decodeURIComponent(location.hash.slice(1))); } catch { /* bad hash: ignore */ } }
     } catch (e) {
@@ -153,8 +160,11 @@ export class App {
     // another tab saved since this one loaded: never overwrite it silently, wait for the person to choose
     if (this.otherTabChanged) { this.pausedWrite = true; this.emit(); return; }
     const data = this.doc.serialize(this.sheet);
+    const upto = this.journal.length;
     try {
       await saveDoc(data);
+      this.journal.splice(0, upto); this.base = data.savedAt;
+      try { if (this.journal.length) this.stash(); else localStorage.removeItem(STASH); } catch { /* storage blocked */ }
       announceSave(data.savedAt);
       this.save = 'saved';
       this.saveError = '';
@@ -164,6 +174,23 @@ export class App {
     }
     this.dirtySince = 0;
     this.emit();
+  }
+
+  /** Called on pagehide and beforeunload: the cell writes still on their way to IndexedDB go to localStorage at once
+   *  (synchronous), and the next load replays them onto the copy they were made against. */
+  stash() {
+    if (!this.journal.length) return;
+    try { localStorage.setItem(STASH, JSON.stringify({ base: this.base, cells: this.journal })); } catch { /* storage blocked or full */ }
+  }
+  private replayStash() {
+    let j: { base: number; cells: [number, number, number, Raw | null][] } | null = null;
+    try { const s = localStorage.getItem(STASH); j = s ? JSON.parse(s) : null; localStorage.removeItem(STASH); } catch { return; }
+    if (!j || j.base !== this.base || !Array.isArray(j.cells) || !j.cells.length) return;
+    const ok = j.cells.filter(([sh]) => this.doc.wb.sheet(sh));
+    if (!ok.length) return;
+    this.recalc = this.doc.wb.set(ok.map(([sheet, row, col, raw]) => ({ sheet, row, col, raw })));
+    this.journal.push(...ok);
+    this.changed();
   }
 
   hasUnsaved() { return this.save === 'saving' || this.saveTimer !== null; }
@@ -363,6 +390,7 @@ export class App {
     const wb = this.doc.wb;
     switch (p.k) {
       case 'cells': {
+        for (const [row, col, b, a] of p.items) this.journal.push([p.sheet, row, col, undo ? b : a]);
         const stats = wb.set(p.items.map(([row, col, b, a]) => ({ sheet: p.sheet, row, col, raw: undo ? b : a })));
         this.recalc = stats;
         this.recalcKind = 'edit';

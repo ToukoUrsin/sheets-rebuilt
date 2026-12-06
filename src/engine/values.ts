@@ -51,8 +51,8 @@ const NUMERIC = /^\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*%?\s*$/;
 export function parseNumber(s: string): number | null {
   if (!NUMERIC.test(s)) return null;
   const t = s.trim();
-  if (t.endsWith('%')) return parseFloat(t.slice(0, -1)) / 100;
-  return parseFloat(t);
+  const n = t.endsWith('%') ? parseFloat(t.slice(0, -1)) / 100 : parseFloat(t);
+  return Number.isFinite(n) ? n : null; // 1e999 is text, as in Sheets
 }
 
 /** What a person types that a spreadsheet reads as a formatted number: "$1,200.50", "1,200", "12.5%". */

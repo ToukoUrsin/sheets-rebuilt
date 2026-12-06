@@ -227,6 +227,56 @@ async def draw_rectangle_by_drag(pg, base):
     return 'drew %dx%d at %d,%d' % (e['w'], e['h'], e['x'], e['y'])
 
 @case
+async def placeholders_show_only_while_empty(pg, base):
+    await fresh(pg, base)
+    ph = pg.locator('.stage .slide .el.text').nth(0).locator('.tx-ph')
+    assert await ph.is_visible(), 'no placeholder on an empty title'
+    await edit_box(pg, 0, select_all=False)
+    await pg.keyboard.type('Plan')
+    await pg.wait_for_timeout(60)
+    assert await ph.count() == 0, 'placeholder still drawn after typing'
+    model = await pg.evaluate("window.__slides.slide.els[0].paras.map(p=>p.map(r=>r.t).join('')).join('')")
+    assert model == 'Plan', model
+    await pg.keyboard.press('Escape')
+    shown = await pg.locator('.filmstrip .tx-ph, .thumbs .tx-ph').evaluate_all('a => a.filter(e => e.offsetParent).length')
+    assert shown == 0, 'placeholder visible in the filmstrip'
+    return 'hint shown while empty, gone after typing, model has only typed text'
+
+@case
+async def text_tool_click_places_a_box_there(pg, base):
+    await fresh(pg, base)
+    n0 = await pg.evaluate('window.__slides.slide.els.length')
+    await pg.locator('button[aria-label^="Text box"]').click()
+    st = await pg.locator('.stage .slide').bounding_box(); k = st['width'] / 960
+    await pg.mouse.click(st['x'] + 120 * k, st['y'] + 420 * k)
+    await pg.wait_for_function('!!window.__slides.editing')
+    await pg.keyboard.type('Here')
+    e = await pg.evaluate("(() => { const a = window.__slides.slide.els; return a[a.length - 1]; })()")
+    assert await pg.evaluate('window.__slides.slide.els.length') == n0 + 1
+    assert e['type'] == 'text' and abs(e['x'] - 120) <= 2 and abs(e['y'] - 400) <= 2, e
+    assert await text(pg) == 'Here'
+    assert await pg.evaluate('window.__slides.drawTool') is None, 'tool still armed'
+    return 'box at %d,%d holds the typed text' % (e['x'], e['y'])
+
+@case
+async def sheet_edit_survives_an_instant_reload(pg, base):
+    # the IndexedDB write of the whole workbook can still be running when the page goes; the edit must survive
+    pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+    await pg.goto(base + '/sheets', wait_until='load')
+    await pg.wait_for_selector('.namebox'); await pg.wait_for_timeout(400)
+    tag = 'reload-%d' % (time.time() * 1000 % 100000)
+    await pg.locator('.namebox').fill('Z900'); await pg.locator('.namebox').press('Enter'); await pg.wait_for_timeout(150)
+    await pg.keyboard.type(tag); await pg.keyboard.press('Enter')
+    await pg.evaluate('location.reload()')
+    await pg.wait_for_selector('.namebox'); await pg.wait_for_timeout(600)
+    await pg.locator('.namebox').fill('Z900'); await pg.locator('.namebox').press('Enter'); await pg.wait_for_timeout(150)
+    await pg.wait_for_timeout(100)
+    v = await pg.locator('.barinput input').first.input_value()
+    assert v == tag, 'after reload Z900 = %r' % v
+    await pg.keyboard.press('Delete'); await pg.wait_for_timeout(700)
+    return 'Z900 kept %s through a reload right after Enter' % tag
+
+@case
 async def back_after_first_edit_returns_to_original(pg, base):
     await pg.goto(base + '/', wait_until='load')
     await pg.wait_for_function('window.__slides && window.__slides.mode === "ready"')

@@ -10,9 +10,9 @@ export function SheetApp() {
 
   useEffect(() => {
     app.init();
-    const warn = (e: BeforeUnloadEvent) => { if (app.hasUnsaved()) { app.flush(); e.preventDefault(); } };
+    const warn = (e: BeforeUnloadEvent) => { if (app.hasUnsaved()) { app.stash(); app.flush(); e.preventDefault(); } };
     const hide = () => { if (document.visibilityState === 'hidden' && app.hasUnsaved()) app.flush(); };
-    const gone = () => { if (app.hasUnsaved()) app.flush(); };
+    const gone = () => { if (app.hasUnsaved()) { app.stash(); app.flush(); } };
     window.addEventListener('beforeunload', warn);
     window.addEventListener('pagehide', gone);
     document.addEventListener('visibilitychange', hide);

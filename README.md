@@ -19,12 +19,12 @@ Built by Touko Ursin with AI agents (Claude). Every number below and in the deck
 
 | What | Result |
 |---|---|
-| Hostile-edit suite (Playwright, real keys) | 26 cases in each of Chromium 156, WebKit 27, Firefox 157; 76/76 runs pass (the real-IME case runs in Chromium only, so 26 + 25 + 25) |
-| PDF export vs screen | 1,990 of 2,007 words within 1 px of where the editor draws them, matched word for word with pdftotext; 2 read differently (a lone comma after a bold run), the other 15 off by at most 5.2 px (the worst is a colour emoji) |
+| Hostile-edit suite (Playwright, real keys) | 29 cases in each of Chromium 156, WebKit 27, Firefox 157; 85/85 runs pass (the real-IME case runs in Chromium only, so 29 + 28 + 28) |
+| PDF export vs screen | 2,000 of 2,017 words within 1 px of where the editor draws them, matched word for word with pdftotext; 2 read differently (a lone comma after a bold run), the other 15 off by at most 5.2 px (the worst is a colour emoji) |
 | Linked chart and table | 0 wrong values out of 1,854 (1,404 chart bars, 450 table cells) after 30 random edits typed into the Sheets UI, each checked against the raw CO2 file |
 | Formula engine vs LibreOffice | 111/111 held-out cases match |
 | Incremental recalculation | 162 of 17,220 formulas in 6.47 ms median (95% CI 6.39–6.64), against 112.1 ms for all: 17.3× faster; 0 mismatches over 40 edits |
-| Unit and engine tests (Vitest) | 201 pass, 0 fail |
+| Unit and engine tests (Vitest) | 202 pass, 0 fail |
 
 Timings measured on 4 cores (AMD EPYC), Node v22.23.4.
 
