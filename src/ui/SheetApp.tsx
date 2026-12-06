@@ -12,9 +12,11 @@ export function SheetApp() {
     app.init();
     const warn = (e: BeforeUnloadEvent) => { if (app.hasUnsaved()) { app.flush(); e.preventDefault(); } };
     const hide = () => { if (document.visibilityState === 'hidden' && app.hasUnsaved()) app.flush(); };
+    const gone = () => { if (app.hasUnsaved()) app.flush(); };
     window.addEventListener('beforeunload', warn);
+    window.addEventListener('pagehide', gone);
     document.addEventListener('visibilitychange', hide);
-    return () => { window.removeEventListener('beforeunload', warn); document.removeEventListener('visibilitychange', hide); };
+    return () => { window.removeEventListener('beforeunload', warn); window.removeEventListener('pagehide', gone); document.removeEventListener('visibilitychange', hide); };
   }, []);
 
   useEffect(() => { document.title = app.doc.title + ' · Sheets, rebuilt'; }, [app.doc.title]);
@@ -50,7 +52,7 @@ export function SheetApp() {
           </div>
         </div>
         <nav className="toplinks">
-          <a href="/dossier">How it is built</a>
+          <a href="/">Slides (the dossier)</a>
           <a href="/bench">Benchmark</a>
         </nav>
         <MainMenu app={app} />

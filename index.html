@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Sheets, rebuilt · a clean-room spreadsheet</title>
-    <meta name="description" content="A spreadsheet written from scratch for the Clone Hackathon: formula engine with a dependency graph, incremental recalculation, circular-reference detection, a virtualised grid and local-first saving, opened on real CO2 data." />
+    <title>Slides and Sheets, rebuilt · clean-room clones</title>
+    <meta name="description" content="A slide editor and a spreadsheet written from scratch for the Clone Hackathon. The Round 1 dossier is a deck made in the slide editor; its chart is linked to the spreadsheet, which shares one formula engine." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style>
       /* static shell: visible before any script runs */
@@ -15,19 +15,19 @@
       #shell .s-title{font-size:18px}
       #shell .s-tool{height:40px;margin:0 10px;border-radius:20px;background:#eef2f6}
       #shell .s-fbar{height:30px;border-bottom:1px solid #e1e4e8;margin-top:6px}
-      #shell .s-grid{flex:1;background:linear-gradient(#e6e8eb 1px,transparent 1px) 0 0/100% 21px,linear-gradient(90deg,#e6e8eb 1px,transparent 1px) 46px 0/100px 100%}
+      #shell .s-grid{flex:1;background:#f3f4f6}
       #shell .s-msg{position:absolute;left:50%;top:45%;transform:translateX(-50%);background:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.15);font-size:14px}
     </style>
   </head>
   <body>
     <div id="shell" aria-hidden="true">
-      <div class="s-top"><div class="s-logo"></div><div class="s-title">CO2 emissions by country, 2000 to 2025</div></div>
+      <div class="s-top"><div class="s-logo"></div><div class="s-title">Slides and Sheets, rebuilt</div></div>
       <div class="s-tool"></div>
       <div class="s-fbar"></div>
       <div class="s-grid"></div>
-      <div class="s-msg">Opening the spreadsheet…</div>
+      <div class="s-msg">Opening…</div>
     </div>
-    <noscript>This spreadsheet needs JavaScript. The source code is at https://github.com/ToukoUrsin/sheets-rebuilt.</noscript>
+    <noscript>This app needs JavaScript. The source code is at https://github.com/ToukoUrsin/sheets-rebuilt.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

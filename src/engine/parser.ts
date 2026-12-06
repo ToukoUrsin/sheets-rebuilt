@@ -123,7 +123,13 @@ export function parseFormula(text: string): Node {
     return { t: 'ref', sheet, row: a.row, col: a.col, absRow: a.absRow, absCol: a.absCol };
   }
 
+  // nesting guard: a pasted =SUM(SUM(SUM(... thousands deep would otherwise overflow the stack
+  let depth = 0;
   function primary(): Node {
+    if (++depth > 200) throw new ParseError('The formula is nested too deeply (at most 200 levels).');
+    try { return primary0(); } finally { depth--; }
+  }
+  function primary0(): Node {
     const tk = next();
     switch (tk.k) {
       case 'num': return { t: 'num', v: tk.v };

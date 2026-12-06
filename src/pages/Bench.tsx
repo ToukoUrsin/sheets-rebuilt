@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import N from '../../numbers.json';
 import { buildSeed } from '../data/seed';
-import { PageHeader } from './Dossier';
+import { PageHeader } from './PageHeader';
 import './page.css';
 
 type Result = { inc: number[]; full: number[]; cells: number[]; fullCells: number; mismatches: number; openMs: number };

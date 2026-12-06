@@ -110,6 +110,8 @@ export class App {
       }
       this.recalc = this.doc.wb.lastStats;
       this.mode = 'ready';
+      // /sheets#Compare!A3:C29 (from a linked chart in the deck) opens on that range
+      if (typeof location !== 'undefined' && location.hash.length > 1) { try { this.goTo(decodeURIComponent(location.hash.slice(1))); } catch { /* bad hash: ignore */ } }
     } catch (e) {
       this.mode = 'error';
       this.loadError = (e as Error).message || String(e);
@@ -252,11 +254,22 @@ export class App {
   }
 
   goTo(ref: string): boolean {
-    const m = /^\s*([A-Za-z]{1,3}[0-9]{1,6})(?::([A-Za-z]{1,3}[0-9]{1,6}))?\s*$/.exec(ref);
+    // optional sheet prefix: Sheet2!A1 or 'CO2 by country'!B3:C9
+    const sm = /^\s*(?:'((?:[^']|'')+)'|([^!'\s][^!]*?))!(.*)$/.exec(ref);
+    let sheetId = this.sheet;
+    if (sm) {
+      const name = sm[1] !== undefined ? sm[1].replace(/''/g, "'") : sm[2];
+      const sh = this.doc.wb.sheetByName(name);
+      if (!sh) return false;
+      sheetId = sh.id;
+      ref = sm[3];
+    }
+    const m = /^\s*([A-Za-z]{1,3}[0-9]{1,7})(?::([A-Za-z]{1,3}[0-9]{1,7}))?\s*$/.exec(ref);
     if (!m) return false;
     const a = parseCellName(m[1]);
     const b = m[2] ? parseCellName(m[2]) : a;
     if (!a || !b) return false;
+    if (sheetId !== this.sheet) { this.editing = null; this.sheet = sheetId; }
     this.sel = { r1: Math.min(a.row, b.row), r2: Math.max(a.row, b.row), c1: Math.min(a.col, b.col), c2: Math.max(a.col, b.col), ar: a.row, ac: a.col };
     this.focusEnd = { r: b.row, c: b.col };
     this.emit();
@@ -540,9 +553,12 @@ export class App {
       this.applyCells(this.sheet, items, clip.cut ? 'Move' : 'Paste', extra);
       this.sel = { ...s, r2: Math.min(MAX_ROWS - 1, s.r1 + h * ry - 1), c2: Math.min(MAX_COLS - 1, s.c1 + w * rx - 1) };
     } else {
+      // checked before any work, so a huge clipboard can not freeze the tab
+      if (text.length > 4_000_000) { this.notify('That paste is too large (at most 50,000 cells).'); return; }
       const rows = parseTsv(text);
       if (!rows.length) return;
-      if (rows.length * Math.max(...rows.map((r) => r.length)) > 200000) { this.notify('That paste is too large (at most 200,000 cells).'); return; }
+      let cells = 0; for (const r of rows) cells += r.length;
+      if (cells > 50000) { this.notify('That paste is too large (at most 50,000 cells).'); return; }
       rows.forEach((row, r) => row.forEach((cell, c) => { if (s.r1 + r < MAX_ROWS && s.c1 + c < MAX_COLS) items.push([s.r1 + r, s.c1 + c, cell === '' ? null : cell]); }));
       this.applyCells(this.sheet, items, 'Paste');
       this.sel = { ...s, r2: Math.min(MAX_ROWS - 1, s.r1 + rows.length - 1), c2: Math.min(MAX_COLS - 1, s.c1 + Math.max(...rows.map((r) => r.length)) - 1) };

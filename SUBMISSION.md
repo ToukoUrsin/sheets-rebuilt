@@ -1,33 +1,33 @@
 # Round 1 submission text
 
-Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This file holds the exact text entered in the forms.
+Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This file holds the exact text entered in the forms. Numbers come from numbers.json.
 
 ## Unstop: Idea submission
 
-- Complete Idea: the dossier as a PDF, printed from https://hk-clone-hackathon-hax-ba.fly.dev/dossier
+- Complete Idea: the dossier PDF, made in the editor at https://hk-clone-hackathon-hax-ba.fly.dev and exported with its own Export PDF
 - GitHub: https://github.com/ToukoUrsin/sheets-rebuilt
 - Deployed link: https://hk-clone-hackathon-hax-ba.fly.dev
 
 ## haX.baby workspace, Step 3
 
-**Engineering focus:** Frontend systems: dense interactive UIs, state machines, local-first data, and measuring what I ship
+**Engineering focus:** Frontend systems: editors, dense interactive UIs, state machines, local-first data, and measuring what ships
 
 **GitHub profile:** https://github.com/ToukoUrsin
 
-**Portfolio link:** https://hk-clone-hackathon-hax-ba.fly.dev/dossier
+**Portfolio link:** https://hk-clone-hackathon-hax-ba.fly.dev
 
-**Idea / replication proposal title:** Sheets, rebuilt: a clean-room spreadsheet with its own incremental formula engine
+**Idea / replication proposal title:** Slides, rebuilt: a clean-room presentation editor whose dossier was written in itself, with a chart linked to a clean-room spreadsheet
 
-**Flagship reference software studied:** Google Sheets (web): grid, formula bar and formula engine, sheets, undo, clipboard, fill handle, local saving
+**Flagship reference software studied:** Google Slides (web): filmstrip, canvas, text and shape boxes, smart guides, rich text with IME, undo, present mode, PDF export; plus Google Sheets for the linked chart
 
-**Reference product URL:** https://workspace.google.com/products/sheets/
+**Reference product URL:** https://workspace.google.com/products/slides/
 
 **Flagship repository:** https://github.com/ToukoUrsin/sheets-rebuilt
 
 **Past shipped work**
 
-1. **Sheets, rebuilt (this entry)** (live app): https://hk-clone-hackathon-hax-ba.fly.dev  
-   What does this prove? I can rebuild a dense, keyboard-heavy product from scratch: own formula engine (37 functions, cycle detection, incremental recalculation 14.6x faster than a full pass), virtual grid, undo, clipboard, fill, local saving. 111/111 cases match LibreOffice.
+1. **Slides, rebuilt and Sheets, rebuilt (this entry)** (live app): https://hk-clone-hackathon-hax-ba.fly.dev  
+   What does this prove? A presentation editor built from scratch without contentEditable: 19 hostile-edit cases pass 55/55 runs in Chromium 156, WebKit 27, Firefox 157; the exported PDF puts 1,784 of 1,788 words within 1 px of the screen; a chart linked to my own spreadsheet engine (111/111 cases match LibreOffice) had 0 wrong bars in 1,404.
 2. **Fearless Forecast** (live app): https://hk-cloud9.fly.dev  
    What does this prove? Predicts the next ban or pick in a League of Legends Fearless series: 54.7% top-5 accuracy against 45.5% for the best simple ranking on 9,032 held-out 2026 actions. I ship a measured product end to end, data to deployed UI.
 3. **SteadyBeat** (live app): https://hk-qnx.fly.dev  
@@ -35,56 +35,54 @@ Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This f
 
 ### Visual system, design tokens & responsive plan (desktop → 390px)
 
-Reference studied by using it and by screenshots at 1440 and 390 px; nothing scraped or copied. Geometry below was measured by eye from screenshots; the colours are my own neutral set, chosen to read like the reference, not sampled from it. All of it is hand-written CSS custom properties.
+The reference was studied by using it; nothing scraped or copied. Colours, spacing and type are my own neutral set, written as hand-written CSS custom properties; no UI kit or template.
 
-Layers: the screen is six bands: title bar (56 px: document name, save state, clone label, menu), toolbar (one 40 px pill, 30 px buttons), formula bar (30 px, name box 92 px, the same formula input as the cell), headers (move by transform, not re-render), cells (only those in view are in the DOM; text spills into empty neighbours), overlays (selection, coloured formula references, fill handle, cell editor, error tip, menus). Only the cell layer grows with data.
+Layers: title bar (document name, menus, save state, clone label, Make a copy, Export PDF, Present), toolbar (one 40 px pill: undo/redo, insert text, rectangle, ellipse, linked chart, B/I/U, size, colour, fill, align, Update), filmstrip, stage (the slide fitted to the space, with an overlay layer for selection, eight handles, smart guides, caret and selection), and modal layers for present, explode and dialogs.
 
-Tokens: --ink #1f2328 text, --muted #59636e, --line #e1e4e8 chrome borders, --grid #e6e8eb cell lines, --head #f6f8fa headers, --accent #1f6feb selection and focus, --tool #eef2f6 toolbar pill, error #b42318. Type: one system UI family; 13 px cells and inputs, 14 px menus, 11 px headers. Geometry: row 21 px, column 100 px, row header 46 px, column header 24 px. Radius 6/8/12 px (buttons/menus/dialogs), two shadow levels.
+Tokens: ink #1f2328, muted #59636e, accent #c2410c, focus #1f6feb, tool #eef2f6, guide #e5208a. Type: Inter (OFL), bundled as TrueType in woff2 so the exported PDF embeds the same glyphs on every machine; UI 14, menus 14, title 18; slides 62 cover, 28 titles, 14 to 22 body. 4 px grid, 8 px card radius, two shadow levels.
 
-Motion: almost none, on purpose; a spreadsheet must feel instant. Only the marching border on a copied range and the saving spinner, both off under prefers-reduced-motion.
+Motion: caret blinks at 1.06 s, layers explode in 0.8 s; all of it stops under prefers-reduced-motion.
 
-Responsive plan (desktop to 390 px): one layout, two rules. Above 720 px each band is one row. At 720 px and below the toolbar scrolls sideways instead of wrapping, top links fold into the menu, the status bar moves under the tabs, and the clone label wraps instead of being cut. Touch has its own grammar: tap selects, second tap edits, native momentum scroll, larger fill handle on coarse pointers. Both widths are live at https://hk-clone-hackathon-hax-ba.fly.dev and shown side by side in the dossier.
+Responsive plan: 1440 → 900 → 390 px. Wide: filmstrip left, slide fitted to the space. Under 900: secondary links fold away and the clone label moves under the title bar. Under 700: the slide comes first at full width, the filmstrip becomes a grid of thumbnails under it, the toolbar and menus scroll sideways instead of wrapping, and double-tap edits text with the phone keyboard through the same hidden textarea.
 
 ### Component tree, state persistence & keyboard shortcuts
 
-SheetApp
-- TitleBar: DocTitle, SaveBadge, CloneLabel, MainMenu
-- Toolbar: Undo/Redo, NumberFormat, Bold/Italic/Strike, ColorMenu x2, Align, ClearFormat
-- FormulaBar: NameBox, FormulaInput(source="bar")
-- Grid: ColumnHeaders, RowHeaders (virtual), Body (scroll owner, keyboard and clipboard target) with Cells (virtual window), Selection, ClipboardAnts, RefBoxes, FillPreview, ActiveCell, FillHandle, ErrorTip, CellEditor = FormulaInput(source="cell")
-- Footer: SheetTabs (rename, menu), StatusBar; ContextMenu, ShortcutsDialog, Toast
+SlidesApp
+- Title bar: logo, title input, menus (File, Edit, Insert, Slide, Arrange, View, Help), clone label, Make a copy, Export PDF, Present, SaveBadge
+- Toolbar
+- Filmstrip: thumbnails drawn by SlideView at 1/6 scale
+- Stage: SlideView + overlay (selection, handles, guides, marquee, caret, selection rects, linked chips) + hidden textarea
+- SlideView, the one renderer: ElView → TextBody, Chart (SVG), Table; also used by Present, Explode and the print pages
+- Dialogs (link a chart or table, shortcuts, open), Present, Explode, PrintPages, Toast
 
-State: one App controller holds the workbook, selection, editing record {sheet,row,col,text,fresh}, point-mode reference, clipboard and history. React reads it through useSyncExternalStore (one version counter, no state library). Cell editor and formula bar are the same component bound to one record, so they never disagree. Every change is a command: a reversible patch (cells, styles, widths, sheet add/delete/rename, title) with the selection before and after; 500 undo steps, including sheet deletion.
+State: one DeckStore holds the deck (plain JSON: slides → elements → paragraphs → runs), selection, the text caret and the undo stack; React reads it through useSyncExternalStore. Text is a flat model, one string plus one mark per character, so every edit is a splice and the caret is one number. Undo stores snapshots (300 steps); typing merges word by word and undo returns to the slide and caret where the change was made.
 
-Engine: Pratt parser, dependency graph with a reverse map and a per-column range index, Kahn ordering for recalculation, Tarjan for cycles, a shared SUMIF/COUNTIF hash index per pass.
+Persistence: IndexedDB, 400 ms after the last change and on page hide. The built-in dossier is read-only; the first edit forks it to /d/<id> and says so. If another tab saves the same deck, this tab pauses saving and asks which version to keep. Storage full or blocked shows a banner and keeps the tab working. Linked charts keep a snapshot; when the sheet changes a chip offers Update, and undo puts the old values back.
 
-Persistence: local-first IndexedDB with a versioned schema, saved 400 ms after the last change and when the tab is hidden. A second tab is told through BroadcastChannel, pauses its own saving and offers to load the newer copy. Blocked or full storage shows a banner and keeps working in memory. Round 2: the same command log maps onto a server or CRDT.
-
-Keyboard (Cmd on Mac): arrows/Shift/Ctrl move, extend, jump to data edge; Enter or F2 edit, Esc cancel; Enter/Tab save and move (cycle inside a range); Ctrl+C/X/V with reference shift; Ctrl+D fill down; Ctrl+Z/Y; Ctrl+B/I, Alt+Shift+5; Ctrl+Shift+1/4/5 number, currency, percent; Ctrl+Home/End, PgUp/PgDn; Ctrl+/ lists all.
+Keyboard (Cmd on Mac): double-click or Enter edits text, Esc steps back one state; Ctrl+B/I/U; Ctrl+Z/Y for text and objects; Ctrl+D duplicate; Delete; Tab next object; arrows nudge 8 px, Shift+arrows 1 px; Ctrl+↑/↓ order; Ctrl+M new slide; Ctrl+Enter present; X explode; Ctrl+P export; Ctrl+/ lists all. In text: Alt/Ctrl+arrows by word, Home/End by line, Shift extends.
 
 ### Hardest workflow, edge cases & verification plan
 
-Hardest workflow: keeping every number right after any sequence of edits, pastes, fills, renames, deletes and undos, while staying instant on 17,220 live formulas. Editing one value recalculates only its 162 dependents in 13.47 ms median, against 196.4 ms for recomputing everything (numbers.json).
+Hardest workflow: typing into a text box so that every browser, every IME and every paste gives the same document, with undo that never loses a keystroke. contentEditable lets each browser write its own HTML; here the box is drawn from the model and one hidden textarea receives keys, IME composition, paste and the phone keyboard.
 
 Edge cases handled (each one tested):
-- Loop (=B12 in B11, =B11 in B12): both show #REF! "Circular dependency detected."; breaking the loop recovers everything.
-- =1/0, =NOPE(1), ="a"*2, =SQRT(-4): #DIV/0!, #NAME?, #VALUE!, #NUM!, each with a sentence saying why.
-- 5,000 nested brackets: parses or fails with #ERROR! inside 2 s, never freezes.
-- A chain of 20,000 formulas: no recursion; one edit recomputes exactly 19,999 cells.
-- =Later!A1 before sheet Later exists: #REF! that resolves when the sheet is created. Renames rewrite every formula; deletes turn references into #REF! and undo restores them.
-- Duplicate or invalid sheet names, deleting the last sheet: refused in place with the reason.
-- Formatting or pasting 1,000,000 cells: capped at 200,000 with a message.
-- Storage blocked or full: banner, editing continues. Two tabs: saving pauses, banner offers the newer copy.
-- Unclosed brackets closed on save; pasted text with tabs and quotes split correctly.
+- IME composition: unconfirmed text shown underlined, nothing written until the IME commits; composition replaces a selection.
+- Rich HTML paste: only paragraphs, bold, italic, underline survive; the HTML is parsed in an inert document, so a script tag or an image onerror never runs.
+- 10,000-character paste in well under a second; over 100,000 characters refused with a message, the text kept.
+- Emoji ZWJ sequences and flags move and delete as one character; Hebrew and Arabic paragraphs take their own direction.
+- Delete across bold and italic runs keeps the marks on both sides; bold at a collapsed caret applies to what you type next.
+- An empty new text box disappears when you leave it, with its undo step.
+- Linked sheet renamed or deleted: the chart keeps its last values and says the link is broken.
+- Unknown URL: a static 404 page with the clone label.
 
 Verification, all in the repository:
-1. Outside oracle: a separate agent wrote 111 formula cases from the spec before the engine first ran; LibreOffice Calc computed the expected values. 111/111 match.
-2. Incremental equals full: after each of 40 real edits every formula is compared with a from-scratch recomputation: 0 mismatches.
-3. Fast path equals slow path: 300 random grids check the SUMIF index against a plain scan.
-4. Hostile input tests with time limits. 175 tests pass. Anyone can rerun the comparison at https://hk-clone-hackathon-hax-ba.fly.dev/bench.
+1. Hostile-edit suite: 19 cases with real key presses in Playwright, 55/55 runs pass in Chromium 156, WebKit 27, Firefox 157.
+2. PDF fidelity: every word in the exported PDF compared with the editor: 1,784 of 1,788 within 1 px.
+3. Linked chart: 30 random edits typed into the Sheets UI, each chart checked bar by bar against the raw CO2 file: 0 wrong of 1,404.
+4. Formula engine: 111/111 held-out cases match LibreOffice; incremental recalculation 17.5× faster than a full pass with 0 mismatches. 198 unit and engine tests pass.
 
-Finale plan: same method on the revealed product, with 30 hostile inputs, a keyboard-only run and a phone run in hours 56-66, every bug turned into a test.
+Finale plan: the same method on the revealed product: core behaviours written down in the first hours, one renderer, a hostile-input suite written before the features, every bug turned into a test, live deploy from hour 6.
 
-**Primary stack for the 72-hour Finale:** React 19 + TypeScript + Vite, hand-written CSS with tokens, Vitest, IndexedDB; static deploy on Fly.io from hour 6; no UI kit or template
+**Primary stack for the 72-hour Finale:** React 19 + TypeScript + Vite, hand-written CSS with tokens, Vitest and Playwright (Chromium, WebKit, Firefox), IndexedDB; static deploy on Fly.io from hour 6; no UI kit or template
 
-**AI tools plan & disclosure:** Solo entry, built with AI coding agents: Claude (Anthropic) through Claude Code. The agents wrote most of the code and tests under my direction; I chose the reference, the behaviours, the architecture and the checks, and reviewed the result. A separate agent wrote the held-out oracle cases without seeing the engine, so the tests could catch the builder. In the Finale I work the same way: two agent streams (engine/state and interface) with a fixed contract between them, every change deployed and checked on the live URL. No third-party templates or UI kits; open-source libraries are React, Vite, Vitest and Lucide icons. Disclosed in the README and dossier.
+**AI tools plan & disclosure:** Solo entry, built with AI coding agents: Claude (Anthropic) through Claude Code. I set the brief, the quality bar and the process the agents work to (idea first, one build, measure everything, independent judges) and decide what ships; the agents designed and wrote the code, tests and the dossier deck. Separate agents wrote the formula oracle cases without seeing the engine, and fresh agents judged each round. In the Finale I work the same way. No third-party templates or UI kits; open-source libraries are React, Vite, Vitest, Playwright and Lucide icons. Disclosed in the README and the dossier.

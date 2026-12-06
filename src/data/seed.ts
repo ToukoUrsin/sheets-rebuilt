@@ -67,8 +67,8 @@ export function buildSeedFrom(data: Co2Data): Doc {
   }
   const avgRow = 2025 - 2000 + 4;
   c3.push([avgRow, 0, 'Average']);
-  c3.push([avgRow, 1, `=ROUND(AVERAGE(B4:B${avgRow}),2)`]);
-  c3.push([avgRow, 2, `=ROUND(AVERAGE(C4:C${avgRow}),2)`]);
+  c3.push([avgRow, 1, `=IFERROR(ROUND(AVERAGE(B4:B${avgRow}),2),"no data")`]);
+  c3.push([avgRow, 2, `=IFERROR(ROUND(AVERAGE(C4:C${avgRow}),2),"no data")`]);
   c3.push([avgRow + 1, 0, 'Rows found']);
   c3.push([avgRow + 1, 1, `=COUNTIF(${q}$A$2:$A$${last},B2)`]);
   c3.push([avgRow + 1, 2, `=COUNTIF(${q}$A$2:$A$${last},C2)`]);

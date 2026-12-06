@@ -1,73 +1,85 @@
-# Sheets, rebuilt
+# Slides, rebuilt (and Sheets, rebuilt)
 
-A spreadsheet with its own formula engine, written from scratch for the haX.baby Clone Hackathon, with Google Sheets as the reference product. **Clone Hackathon build · not affiliated with Google.**
+A clean-room presentation editor, written from scratch for the haX.baby Clone Hackathon with Google Slides as the reference product, linked to a clean-room spreadsheet with its own formula engine. **Clone Hackathon build · not affiliated with Google.**
 
-- Live: **https://hk-clone-hackathon-hax-ba.fly.dev** (opens on 5,668 rows of real CO2 data)
-- Round 1 dossier: https://hk-clone-hackathon-hax-ba.fly.dev/dossier
+- **Live deck editor:** https://hk-clone-hackathon-hax-ba.fly.dev (opens on the Round 1 dossier, which was written in this editor and exported from it)
+- Spreadsheet: https://hk-clone-hackathon-hax-ba.fly.dev/sheets (5,668 rows of real CO2 data)
 - Benchmark in your browser: https://hk-clone-hackathon-hax-ba.fly.dev/bench
 - Walkthrough video (no sound): https://hk-clone-hackathon-hax-ba.fly.dev/walkthrough.mp4
 
-Built by Touko Ursin with AI agents (Claude).
+Built by Touko Ursin with AI agents (Claude). Every number below and in the deck comes from [numbers.json](numbers.json) on this commit.
 
-## The number
+## Try it in one minute
 
-Change one CO2 value in the sample workbook (17,220 formulas on 4 sheets) and the engine recalculates only what depends on it:
+1. Open the live link. You are looking at the dossier. Double-click any text and type: your first edit makes your own copy (the URL changes to `/d/<id>`; the original stays as it is).
+2. Go to slide 9. The chart reads `Compare!A3:C29` from the spreadsheet. Open `/sheets`, type another country in `Compare!B2`, come back: the chart says the sheet changed. Press **Update**, then **Ctrl+Z** to put the old values back.
+3. Press **X** to explode the slide into its layers, **Ctrl+Enter** to present, **Export PDF** to print the deck to a PDF with real text.
 
-| | median | 95% CI | cells computed |
-|---|---|---|---|
-| Incremental recalculation | 13.47 ms | 12.19–14.11 ms | 162 |
-| Recompute every formula | 196.4 ms | 187.7–205.2 ms | 17,220 |
-| Speed-up | 14.6× | 13.7–16.2× | |
+## The numbers
 
-40 seeded edits after a warm-up; after every edit all formula values were compared with a full recomputation: 0 mismatches. Measured on 4 cores (AMD EPYC 7542 32-Core Processor), Node v22.23.4. Every figure here and on the site comes from [numbers.json](numbers.json).
+| What | Result |
+|---|---|
+| Hostile-edit suite (Playwright, real keys) | 19 cases, 55/55 runs pass in Chromium 156, WebKit 27, Firefox 157 |
+| PDF export vs screen | 1,784 of 1,788 words within 1 px of where the editor draws them; 3 read differently by pdftotext, one colour emoji 4.7 px off |
+| Linked chart | 0 wrong bars out of 1,404 after 30 random edits typed into the Sheets UI, each bar checked against the raw CO2 file |
+| Formula engine vs LibreOffice | 111/111 held-out cases match |
+| Incremental recalculation | 162 of 17,220 formulas in 6.38 ms median (95% CI 6.26–6.57), against 111.8 ms for all: 17.5× faster; 0 mismatches over 40 edits |
+| Unit and engine tests (Vitest) | 198 pass, 0 fail |
 
-Correctness: 111/111 held-out formula cases give the same result as LibreOffice Calc. The cases were written by a separate agent from the function spec before the engine first ran (see the git history); the expected values were computed by LibreOffice itself. 175 tests pass in total.
+Timings measured on 4 cores (AMD EPYC), Node v22.23.4.
+
+The hostile-edit cases: IME composition (synthetic composition events everywhere, plus the real Chromium IME through CDP), rich HTML paste with a script tag and an image with onerror (must not run), a 10,000-character paste, a paste over the 100,000-character limit, emoji ZWJ sequences and flags, Hebrew and Arabic paragraphs, delete across bold and italic runs, select all then type, bold at a collapsed caret, Enter and Backspace joins, arrow up and down between lines, word jump and word delete, undo across slides, copy keeping marks, an empty new text box disappearing, click to place the caret and drag to select, and reload persistence.
 
 ### Reproduce
 
 ```sh
 npm ci
-npm run numbers      # all tests, then the benchmark; rewrites numbers.json
-npm run dev          # the app on http://localhost:5173
-python3 tests/oracle/run_oracle.py   # optional: recompute the LibreOffice expected values (needs soffice + openpyxl)
+npm run dev                                   # http://localhost:5173
+npx vite build --outDir webout
+python3 tests/e2e/hostile.py webout chromium tests/out/hostile-chromium.json   # also: webkit, firefox
+python3 tests/e2e/linked.py webout 30 tests/out/linked.json
+python3 tests/e2e/pdf.py webout dossier.pdf tests/out/pdf.json
+npm run numbers                               # all unit tests, the benchmark, then rewrites numbers.json
 ```
 
 ## Architecture
 
 ```
-src/engine/     parser.ts      Pratt parser: formula text -> AST, with error messages
-                workbook.ts    cells, dependency graph (reverse map + per-column range index),
-                               Kahn ordering, Tarjan cycle detection, SUMIF/COUNTIF hash index per pass
-                functions.ts   37 functions; evaluate.ts, values.ts, format.ts, refs.ts (rename/shift rewriting)
-src/state/      app.ts         one controller: selection, editing, point mode, commands, clipboard, fill, sheets
-                history.ts     undo/redo as reversible patches (500 steps)
-                persist.ts     IndexedDB (versioned), BroadcastChannel for a second tab
-src/ui/         Grid.tsx       virtualised grid (only visible cells in the DOM), pointer and keyboard map, overlays
-                FormulaInput   one input for cell and formula bar: coloured references, autocomplete, argument hint
-                Chrome.tsx     toolbar, formula bar, sheet tabs, status bar, menus, shortcuts dialog
-src/pages/      Dossier.tsx    the Round 1 dossier; Bench.tsx the in-browser benchmark
-src/data/       seed.ts        builds the sample workbook from public/data/co2.json (data-src/build_dataset.py)
+src/slides/   text.ts       flat text model: one string + one mark per character, grapheme and word movement
+                            (Intl.Segmenter), splice, toggle marks, HTML paste reader (inert, narrow schema)
+              store.ts      DeckStore: deck, selection, caret, undo (JSON snapshots, typing merged by word),
+                            fork on first edit, IndexedDB saving, linked-object refresh and Update
+              SlideView.tsx the one renderer: editor, filmstrip, present, explode and print all use it
+              Stage.tsx     pointer and keyboard grammar: move/resize with smart guides, marquee, caret and
+                            selection drawn from DOM ranges, hidden textarea for keys, IME and clipboard
+              SlidesApp.tsx title bar, menus, toolbar, filmstrip, dialogs, present, explode, print pages
+              linked.ts     reads a sheet range through the spreadsheet's own engine into a chart or table
+              dossier.ts    the Round 1 dossier, as a deck
+src/engine/   parser, dependency graph with incremental recalculation, 37 functions (shared with Slides)
+src/state/    the spreadsheet controller, undo as reversible patches, IndexedDB
+src/ui/       the spreadsheet: virtualised grid, formula input, chrome
 ```
 
-React reads the controller through `useSyncExternalStore`; nothing in the UI talks to storage directly. Each route is a lazy chunk behind a static HTML shell, so a cold start paints before any script runs. Deployed as static files behind nginx on Fly.io.
+Text editing does not use contentEditable. The text box is drawn from the model; a hidden textarea receives typing, IME composition, paste and the phone keyboard, and every edit is a splice on one string. That is why the same keys give the same document in Chromium, WebKit and Firefox.
 
 ## What is real, synthetic or simulated
 
-- **Real:** the CO2 data (Our World in Data, values unchanged), the engine and interface, and every timing (measured, not estimated).
-- **Synthetic:** the benchmark edits are seeded random changes (±20%) to real CO2 values; the hostile inputs in `tests/engine.test.ts` are hand-written.
-- **Simulated:** nothing. There is no server: the spreadsheet runs and saves in your browser.
+- **Real:** the CO2 data (Our World in Data, values unchanged), the editor, the engine, every measurement.
+- **Synthetic:** the benchmark edits and the linked-chart edits are seeded random changes; the hostile inputs are hand-written.
+- **Simulated:** nothing. There is no server: both apps run and save in your browser.
 
 ## Limits
 
-Not built yet: inserting or deleting rows and columns, dates and times, sorting and filters, charts, merged cells, frozen panes, row resizing, real-time collaboration, sharing and accounts, and functions beyond the 37 in the function list. Sheets beyond 65,536 rows or 1,024 columns are refused. Browser timings vary with the device.
+Slides: no images, no tables you type into (linked tables only), no lists or line spacing, no grouping or rotation, no comments, no real-time collaboration or sharing. Decks live in the browser that made them. Sheets: no row and column insert, dates, sorting, merged cells or charts inside the sheet.
 
 ## AI disclosure
 
-Built by Touko Ursin with AI agents (Claude, by Anthropic, through Claude Code). The agents wrote most of the code and tests under his direction; a separate agent wrote the held-out oracle cases without seeing the engine. No third-party template or UI kit. No code, style, icon, font or asset of the reference product was copied; it was studied by using it.
+Built by Touko Ursin with AI coding agents (Claude, by Anthropic, through Claude Code). Touko set the brief, the quality bar and the hackathon process the agents work to; the agents designed and wrote the code, tests and the dossier deck; separate agents wrote the formula oracle cases without seeing the engine, and fresh agents judged each round. No template or UI kit. No code, style, icon, font or asset of the reference product was copied or scraped.
 
 ## Credits and licence
 
 - Data: Our World in Data, CO2 and Greenhouse Gas Emissions (https://github.com/owid/co2-data), CC BY 4.0.
-- Icons: Lucide (ISC). Libraries: React, Vite, Vitest (MIT).
-- Google Sheets is a trademark of Google LLC. This project is not affiliated with or endorsed by Google.
-- Code: MIT, see [LICENSE](LICENSE). Round 1 submission text: [SUBMISSION.md](SUBMISSION.md).
+- Fonts in public/fonts: Inter (SIL Open Font License 1.1), DejaVu Sans Mono (Bitstream Vera / DejaVu licence), converted to woff2 unchanged in outline. See public/fonts/LICENSES.md.
+- Icons: Lucide (ISC). Libraries: React, Vite, Vitest (MIT), Playwright (Apache 2.0) for the browser tests.
+- Google Slides and Google Sheets are trademarks of Google LLC. This project is not affiliated with or endorsed by Google.
+- Code: MIT, see [LICENSE](LICENSE). Round 1 form text: [SUBMISSION.md](SUBMISSION.md).

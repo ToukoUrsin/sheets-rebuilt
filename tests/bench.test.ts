@@ -78,6 +78,17 @@ it.runIf(RUN)('benchmark: incremental vs full recalculation', () => {
     tests = { files: r.testResults?.length, passed: r.numPassedTests, failed: r.numFailedTests };
   }
 
+  // browser suites (tests/e2e/*.py) write their results to tests/out; they are folded in here
+  const rj = (f: string) => { const u = new URL('tests/out/' + f, root); return existsSync(u) ? JSON.parse(readFileSync(u, 'utf8')) : null; };
+  const engines = ['chromium', 'webkit', 'firefox'].map((e) => rj('hostile-' + e + '.json')).filter(Boolean);
+  const nice: Record<string, string> = { chromium: 'Chromium', webkit: 'WebKit', firefox: 'Firefox' };
+  const pdf = rj('pdf.json'), linked = rj('linked.json');
+  const slides = {
+    suite: engines.length ? { cases: Math.max(...engines.map((e) => e.results.length)), passed: engines.reduce((a, e) => a + e.passed, 0), total: engines.reduce((a, e) => a + e.total, 0), engines: engines.map((e) => nice[e.engine] + ' ' + String(e.version).split('.')[0]) } : undefined,
+    pdf: pdf ? { words: pdf.words, within1px: pdf.within1px, unmatched: pdf.unmatched, maxOff: pdf.maxDy } : undefined,
+    linked: linked ? { edits: linked.edits, bars: linked.bars, mismatches: linked.mismatches } : undefined,
+  };
+
   const out = {
     generatedAt: new Date().toISOString(),
     machine: { node: process.version, cpu: os.cpus()[0]?.model ?? 'unknown', cores: os.cpus().length },
@@ -91,6 +102,7 @@ it.runIf(RUN)('benchmark: incremental vs full recalculation', () => {
     mismatches,
     oracle,
     tests,
+    slides,
   };
   writeFileSync(new URL('numbers.json', root), JSON.stringify(out, null, 2) + '\n');
   console.log(JSON.stringify(out, null, 2));

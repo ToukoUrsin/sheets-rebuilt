@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-06T18:25:06.277Z",
+  "generatedAt": "2026-12-06T20:25:20.402Z",
   "machine": {
     "node": "v22.23.4",
-    "cpu": "AMD EPYC 7542 32-Core Processor",
+    "cpu": "AMD EPYC",
     "cores": 4
   },
   "dataset": {
@@ -14,32 +14,32 @@
   "workbook": {
     "formulas": 17220,
     "sheets": 4,
-    "openMs": 519.032
+    "openMs": 324.002
   },
   "functions": 37,
   "edits": 40,
   "incremental": {
-    "medianMs": 13.468,
+    "medianMs": 6.377,
     "ci95": [
-      12.189,
-      14.107
+      6.261,
+      6.567
     ],
     "medianCells": 162,
     "maxCells": 162
   },
   "full": {
-    "medianMs": 196.398,
+    "medianMs": 111.808,
     "ci95": [
-      187.7,
-      205.192
+      110.683,
+      113.158
     ],
     "cells": 17220
   },
   "speedup": {
-    "median": 14.582,
+    "median": 17.533,
     "ci95": [
-      13.73,
-      16.181
+      16.971,
+      17.904
     ]
   },
   "mismatches": 0,
@@ -48,8 +48,31 @@
     "matched": 111
   },
   "tests": {
-    "files": 4,
-    "passed": 175,
+    "files": 5,
+    "passed": 198,
     "failed": 0
+  },
+  "slides": {
+    "suite": {
+      "cases": 19,
+      "passed": 55,
+      "total": 55,
+      "engines": [
+        "Chromium 156",
+        "WebKit 27",
+        "Firefox 157"
+      ]
+    },
+    "pdf": {
+      "words": 1788,
+      "within1px": 1784,
+      "unmatched": 3,
+      "maxOff": 4.712
+    },
+    "linked": {
+      "edits": 30,
+      "bars": 1404,
+      "mismatches": 0
+    }
   }
 }

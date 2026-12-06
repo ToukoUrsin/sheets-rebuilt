@@ -140,3 +140,15 @@ describe('single-cell references act like ranges in math', () => {
     expect(v(0, 2)).toBe(10);
   });
 });
+
+describe('hostile formulas', () => {
+  it('refuses nesting deeper than 200 levels with a message instead of a stack overflow', () => {
+    const wb = new Workbook(); const s = wb.addSheet('S').id;
+    wb.set([{ sheet: s, row: 0, col: 0, raw: '=' + 'SUM('.repeat(5000) + '1' + ')'.repeat(5000) }]);
+    const v = wb.value(s, 0, 0);
+    expect(v).toBeInstanceOf(CellError);
+    expect((v as CellError).message).toMatch(/nested too deeply/);
+    wb.set([{ sheet: s, row: 0, col: 1, raw: '=' + 'SUM('.repeat(150) + '2' + ')'.repeat(150) }]);
+    expect(wb.value(s, 0, 1)).toBe(2);
+  });
+});
