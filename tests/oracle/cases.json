@@ -1,0 +1,3255 @@
+[
+ {
+  "id": "budget-monthly-total",
+  "note": "household budget: SUM of expense column",
+  "sheets": {
+   "Sheet1": {
+    "A1": "Rent",
+    "B1": 1200,
+    "A2": "Food",
+    "B2": 450.75,
+    "A3": "Transport",
+    "B3": 89.9,
+    "A4": "Utilities",
+    "B4": 132.4,
+    "A5": "Total",
+    "B5": "=SUM(B1:B4)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B5"
+   ]
+  ]
+ },
+ {
+  "id": "budget-remaining",
+  "note": "income minus total expenses and share of income spent as %",
+  "sheets": {
+   "Sheet1": {
+    "B1": 3000,
+    "B2": 1200,
+    "B3": 450.5,
+    "B4": "=SUM(B2:B3)",
+    "B5": "=B1-B4",
+    "B6": "=B4/B1*100",
+    "B7": "=ROUND(B4/B1,3)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B4"
+   ],
+   [
+    "Sheet1",
+    "B5"
+   ],
+   [
+    "Sheet1",
+    "B6"
+   ],
+   [
+    "Sheet1",
+    "B7"
+   ]
+  ]
+ },
+ {
+  "id": "grade-average",
+  "note": "grade sheet: average, min, max of scores",
+  "sheets": {
+   "Sheet1": {
+    "B1": 78,
+    "B2": 92,
+    "B3": 65,
+    "B4": 88,
+    "B5": 100,
+    "C1": "=AVERAGE(B1:B5)",
+    "C2": "=MIN(B1:B5)",
+    "C3": "=MAX(B1:B5)",
+    "C4": "=MEDIAN(B1:B5)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "C1"
+   ],
+   [
+    "Sheet1",
+    "C2"
+   ],
+   [
+    "Sheet1",
+    "C3"
+   ],
+   [
+    "Sheet1",
+    "C4"
+   ]
+  ]
+ },
+ {
+  "id": "grade-letter-nested-if",
+  "note": "nested IF letter grade",
+  "sheets": {
+   "Sheet1": {
+    "A1": 91,
+    "A2": 84,
+    "A3": 72,
+    "A4": 55,
+    "B1": "=IF(A1>=90,\"A\",IF(A1>=80,\"B\",IF(A1>=70,\"C\",\"F\")))",
+    "B2": "=IF(A2>=90,\"A\",IF(A2>=80,\"B\",IF(A2>=70,\"C\",\"F\")))",
+    "B3": "=IF(A3>=90,\"A\",IF(A3>=80,\"B\",IF(A3>=70,\"C\",\"F\")))",
+    "B4": "=IF(A4>=90,\"A\",IF(A4>=80,\"B\",IF(A4>=70,\"C\",\"F\")))"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ]
+  ]
+ },
+ {
+  "id": "grade-pass-count",
+  "note": "COUNTIF of passing grades and AVERAGEIF of passing",
+  "sheets": {
+   "Sheet1": {
+    "A1": 45,
+    "A2": 60,
+    "A3": 72,
+    "A4": 59,
+    "A5": 90,
+    "B1": "=COUNTIF(A1:A5,\">=60\")",
+    "B2": "=AVERAGEIF(A1:A5,\">=60\")",
+    "B3": "=COUNTIF(A1:A5,\"<60\")"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "sales-line-totals",
+  "note": "qty*price per row then grand total",
+  "sheets": {
+   "Sheet1": {
+    "A1": "Widget",
+    "B1": 3,
+    "C1": 19.99,
+    "D1": "=B1*C1",
+    "A2": "Gadget",
+    "B2": 10,
+    "C2": 4.5,
+    "D2": "=B2*C2",
+    "A3": "Gizmo",
+    "B3": 1,
+    "C3": 250,
+    "D3": "=B3*C3",
+    "D4": "=SUM(D1:D3)",
+    "D5": "=ROUND(D4*1.24,2)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "D1"
+   ],
+   [
+    "Sheet1",
+    "D2"
+   ],
+   [
+    "Sheet1",
+    "D3"
+   ],
+   [
+    "Sheet1",
+    "D4"
+   ],
+   [
+    "Sheet1",
+    "D5"
+   ]
+  ]
+ },
+ {
+  "id": "sales-sumif-by-region",
+  "note": "SUMIF by text label",
+  "sheets": {
+   "Sheet1": {
+    "A1": "North",
+    "B1": 100,
+    "A2": "South",
+    "B2": 250,
+    "A3": "North",
+    "B3": 75,
+    "A4": "East",
+    "B4": 30,
+    "A5": "North",
+    "B5": 5,
+    "C1": "=SUMIF(A1:A5,\"North\",B1:B5)",
+    "C2": "=SUMIF(A1:A5,\"South\",B1:B5)",
+    "C3": "=SUMIF(A1:A5,\"West\",B1:B5)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "C1"
+   ],
+   [
+    "Sheet1",
+    "C2"
+   ],
+   [
+    "Sheet1",
+    "C3"
+   ]
+  ]
+ },
+ {
+  "id": "sales-countif-product",
+  "note": "COUNTIF exact text match",
+  "sheets": {
+   "Sheet1": {
+    "A1": "apple",
+    "A2": "pear",
+    "A3": "apple",
+    "A4": "plum",
+    "A5": "apple",
+    "B1": "=COUNTIF(A1:A5,\"apple\")",
+    "B2": "=COUNTIF(A1:A5,\"kiwi\")"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ]
+  ]
+ },
+ {
+  "id": "discount-percent",
+  "note": "price with postfix percent discount",
+  "sheets": {
+   "Sheet1": {
+    "A1": 80,
+    "A2": "=A1*(1-15%)",
+    "A3": "=A1-A1*25%",
+    "A4": "=20%*A1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ]
+  ]
+ },
+ {
+  "id": "invoice-vat",
+  "note": "net, vat and gross with rounding",
+  "sheets": {
+   "Sheet1": {
+    "A1": 149.99,
+    "A2": "=ROUND(A1*0.24,2)",
+    "A3": "=A1+A2",
+    "A4": "=ROUNDUP(A3,0)",
+    "A5": "=ROUNDDOWN(A3,1)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ]
+  ]
+ },
+ {
+  "id": "absolute-ref-tax-rate",
+  "note": "absolute reference to a rate cell used by several rows",
+  "sheets": {
+   "Sheet1": {
+    "A1": 0.1,
+    "B1": 100,
+    "B2": 200,
+    "B3": 300,
+    "C1": "=B1*$A$1",
+    "C2": "=B2*$A$1",
+    "C3": "=B3*$A$1",
+    "C4": "=SUM(C1:C3)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "C1"
+   ],
+   [
+    "Sheet1",
+    "C2"
+   ],
+   [
+    "Sheet1",
+    "C3"
+   ],
+   [
+    "Sheet1",
+    "C4"
+   ]
+  ]
+ },
+ {
+  "id": "mixed-refs",
+  "note": "A$1 and $A1 style references evaluate same as plain",
+  "sheets": {
+   "Sheet1": {
+    "A1": 7,
+    "B1": 3,
+    "A2": "=A$1+$B1",
+    "A3": "=$A$1*B$1",
+    "A4": "=$A1-B$1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ]
+  ]
+ },
+ {
+  "id": "prec-mul-before-add",
+  "note": "2+3*4",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=2+3*4",
+    "A2": "=(2+3)*4",
+    "A3": "=10-4-3",
+    "A4": "=100/10/5"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ]
+  ]
+ },
+ {
+  "id": "prec-power",
+  "note": "power before multiply and unary minus with power",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=2*3^2",
+    "A2": "=-2^2",
+    "A3": "=(-2)^3",
+    "A4": "=0-2^2",
+    "A5": "=2^-1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ]
+  ]
+ },
+ {
+  "id": "prec-concat-vs-arith",
+  "note": "& binds looser than + so arithmetic happens first",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=1+2&3",
+    "A2": "=\"x\"&2*3",
+    "A3": "=1&2+3"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ]
+  ]
+ },
+ {
+  "id": "prec-comparison-lowest",
+  "note": "comparison lowest precedence",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=1+2=3",
+    "A2": "=2*3>5",
+    "A3": "=1&2=\"12\"",
+    "A4": "=3<>1+2",
+    "A5": "=5<=2+3",
+    "A6": "=4>=4.0001"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ],
+   [
+    "Sheet1",
+    "A6"
+   ]
+  ]
+ },
+ {
+  "id": "prec-percent",
+  "note": "postfix percent binds tighter than power and multiply",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=10+5%",
+    "A2": "=200*10%",
+    "A3": "=50%^2",
+    "A4": "=-10%",
+    "A5": "=(1+1)%"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ]
+  ]
+ },
+ {
+  "id": "prec-unary-chain",
+  "note": "double unary minus and unary plus",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=--5",
+    "A2": "=+5",
+    "A3": "=-(-3)*-2",
+    "A4": "=3--2",
+    "A5": "=3-+-2"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ]
+  ]
+ },
+ {
+  "id": "prec-deep-parens",
+  "note": "deeply nested parentheses",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=((((1+2)*3)-4)/5)^2",
+    "A2": "=(((((((7)))))))"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ]
+  ]
+ },
+ {
+  "id": "number-literals",
+  "note": "decimal and exponent number literals in formulas",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=1e3+1",
+    "A2": "=2.5E-2*4",
+    "A3": "=.5+.25",
+    "A4": "=1E2/1e1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ]
+  ]
+ },
+ {
+  "id": "raw-number-inputs",
+  "note": "raw numeric inputs including negatives and decimals",
+  "sheets": {
+   "Sheet1": {
+    "A1": -3.75,
+    "A2": 1000,
+    "A3": 0.001,
+    "A4": "=A1+A2+A3",
+    "A5": "=A1*2"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ]
+  ]
+ },
+ {
+  "id": "coerce-text-number-arith",
+  "note": "numeric text coerces in arithmetic",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=\"1\"+1",
+    "A2": "=\"2.5\"*2",
+    "A3": "=-\"3\"",
+    "A4": "=\"10\"/\"4\""
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ]
+  ]
+ },
+ {
+  "id": "coerce-bool-arith",
+  "note": "booleans in direct arithmetic act as 1/0",
+  "sheets": {
+   "Sheet1": {
+    "A1": true,
+    "A2": false,
+    "B1": "=TRUE+1",
+    "B2": "=A1*5",
+    "B3": "=A2+10",
+    "B4": "=TRUE*TRUE"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ]
+  ]
+ },
+ {
+  "id": "coerce-number-concat",
+  "note": "numbers and booleans in & become text",
+  "sheets": {
+   "Sheet1": {
+    "A1": 3.5,
+    "A2": "=A1&\"kg\"",
+    "A3": "=10&20",
+    "A4": "=\"v\"&-2",
+    "A5": "=LEN(123456)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ]
+  ]
+ },
+ {
+  "id": "coerce-value-error",
+  "note": "non-numeric text in arithmetic is #VALUE!",
+  "sheets": {
+   "Sheet1": {
+    "A1": "abc",
+    "B1": "=\"abc\"*2",
+    "B2": "=A1+1",
+    "B3": "=-\"x\"",
+    "B4": "=\"12a\"+0"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ]
+  ]
+ },
+ {
+  "id": "compare-num-vs-text",
+  "note": "number is not equal to numeric text",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=1=\"1\"",
+    "A2": "=1<>\"1\"",
+    "A3": "=\"a\"=\"a\""
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ]
+  ]
+ },
+ {
+  "id": "bool-compare",
+  "note": "comparisons return booleans used in IF",
+  "sheets": {
+   "Sheet1": {
+    "A1": 5,
+    "A2": "=A1>3",
+    "A3": "=IF(A2,\"big\",\"small\")",
+    "A4": "=NOT(A2)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ]
+  ]
+ },
+ {
+  "id": "empty-as-zero",
+  "note": "reference to empty cell is 0 in arithmetic",
+  "sheets": {
+   "Sheet1": {
+    "B1": "=A1+5",
+    "B2": "=A1*3",
+    "B3": "=A1-A2"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "empty-as-empty-string",
+  "note": "empty cell in concat and LEN acts as empty string",
+  "sheets": {
+   "Sheet1": {
+    "B1": "=A1&\"x\"",
+    "B2": "=LEN(A1)",
+    "B3": "=A1&A2"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "empty-compare",
+  "note": "empty cell equals both 0 and empty string",
+  "sheets": {
+   "Sheet1": {
+    "B1": "=A1=\"\"",
+    "B2": "=A1=0",
+    "B3": "=IF(A1=\"\",\"blank\",\"filled\")",
+    "B4": "=A1<1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ]
+  ]
+ },
+ {
+  "id": "empty-reference-result",
+  "note": "formula chained off a reference to an empty cell treats it as 0",
+  "sheets": {
+   "Sheet1": {
+    "B1": "=A1",
+    "B2": "=B1+1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B2"
+   ]
+  ]
+ },
+ {
+  "id": "count-functions-mixed",
+  "note": "COUNT vs COUNTA vs COUNTBLANK on mixed range with gaps",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "A2": "text",
+    "A4": 3.5,
+    "A5": "=1/0",
+    "A6": "=\"\"",
+    "A7": 0,
+    "B1": "=COUNT(A1:A7)",
+    "B2": "=COUNTA(A1:A7)",
+    "B3": "=COUNTBLANK(A1:A7)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "countblank-simple",
+  "note": "COUNTBLANK of partly filled range",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "A3": "x",
+    "B1": "=COUNTBLANK(A1:A5)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ]
+  ]
+ },
+ {
+  "id": "aggregate-ignores-text",
+  "note": "SUM/AVERAGE/MIN/MAX over ranges skip text and empties",
+  "sheets": {
+   "Sheet1": {
+    "A1": 4,
+    "A2": "n/a",
+    "A4": 10,
+    "A5": "=\"7\"",
+    "A6": -2,
+    "B1": "=SUM(A1:A6)",
+    "B2": "=AVERAGE(A1:A6)",
+    "B3": "=MIN(A1:A6)",
+    "B4": "=MAX(A1:A6)",
+    "B5": "=COUNT(A1:A6)",
+    "B6": "=PRODUCT(A1:A6)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ],
+   [
+    "Sheet1",
+    "B5"
+   ],
+   [
+    "Sheet1",
+    "B6"
+   ]
+  ]
+ },
+ {
+  "id": "aggregate-multiple-args",
+  "note": "aggregates with mixed range and scalar arguments",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "A2": 2,
+    "A3": 3,
+    "B1": "=SUM(A1:A3,10,A1)",
+    "B2": "=MAX(A1:A3,-5)",
+    "B3": "=MIN(A1:A3,0.5)",
+    "B4": "=AVERAGE(A1:A3,6)",
+    "B5": "=PRODUCT(A1:A3,2)",
+    "B6": "=COUNT(A1:A3,4,5)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ],
+   [
+    "Sheet1",
+    "B5"
+   ],
+   [
+    "Sheet1",
+    "B6"
+   ]
+  ]
+ },
+ {
+  "id": "sum-empty-range",
+  "note": "aggregates over empty range",
+  "sheets": {
+   "Sheet1": {
+    "B1": "=SUM(A1:A3)",
+    "B2": "=COUNT(A1:A3)",
+    "B3": "=MAX(A1:A3)",
+    "B4": "=COUNTA(A1:A3)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ]
+  ]
+ },
+ {
+  "id": "average-empty-div0",
+  "note": "AVERAGE of range with no numbers is #DIV/0!",
+  "sheets": {
+   "Sheet1": {
+    "A1": "x",
+    "B1": "=AVERAGE(A1:A3)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ]
+  ]
+ },
+ {
+  "id": "median-even-odd",
+  "note": "MEDIAN with even and odd counts and unsorted input",
+  "sheets": {
+   "Sheet1": {
+    "A1": 9,
+    "A2": 1,
+    "A3": 5,
+    "A4": 3,
+    "B1": "=MEDIAN(A1:A4)",
+    "B2": "=MEDIAN(A1:A3)",
+    "B3": "=MEDIAN(4,1,7,2,9)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "product-basic",
+  "note": "PRODUCT with decimals and negatives",
+  "sheets": {
+   "Sheet1": {
+    "A1": 2,
+    "A2": -3,
+    "A3": 0.5,
+    "B1": "=PRODUCT(A1:A3)",
+    "B2": "=PRODUCT(A1,A2,10)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ]
+  ]
+ },
+ {
+  "id": "range-2d",
+  "note": "two-dimensional range aggregate",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "B1": 2,
+    "C1": 3,
+    "A2": 4,
+    "B2": 5,
+    "C2": 6,
+    "A3": 7,
+    "B3": 8,
+    "C3": 9,
+    "D1": "=SUM(A1:C3)",
+    "D2": "=AVERAGE(B1:C2)",
+    "D3": "=COUNT(A1:C3)",
+    "D4": "=MAX(A2:C3)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "D1"
+   ],
+   [
+    "Sheet1",
+    "D2"
+   ],
+   [
+    "Sheet1",
+    "D3"
+   ],
+   [
+    "Sheet1",
+    "D4"
+   ]
+  ]
+ },
+ {
+  "id": "range-reversed-corners",
+  "note": "range written bottom-right to top-left",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "A2": 2,
+    "B1": 3,
+    "B2": 4,
+    "C1": "=SUM(B2:A1)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "C1"
+   ]
+  ]
+ },
+ {
+  "id": "round-family",
+  "note": "ROUND/ROUNDUP/ROUNDDOWN incl. negative digits and negative numbers",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=ROUND(2.5,0)",
+    "A2": "=ROUND(-2.5,0)",
+    "A3": "=ROUND(1234.567,-2)",
+    "A4": "=ROUNDUP(1.21,1)",
+    "A5": "=ROUNDUP(-1.21,1)",
+    "A6": "=ROUNDDOWN(-1.29,1)",
+    "A7": "=ROUND(3.14159,3)",
+    "A8": "=ROUNDDOWN(987.6,-1)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ],
+   [
+    "Sheet1",
+    "A6"
+   ],
+   [
+    "Sheet1",
+    "A7"
+   ],
+   [
+    "Sheet1",
+    "A8"
+   ]
+  ]
+ },
+ {
+  "id": "int-abs-mod",
+  "note": "INT floors toward -inf, MOD sign follows divisor",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=INT(3.7)",
+    "A2": "=INT(-3.2)",
+    "A3": "=ABS(-4.5)",
+    "A4": "=MOD(10,3)",
+    "A5": "=MOD(-7,3)",
+    "A6": "=MOD(7,-3)",
+    "A7": "=MOD(5.5,2)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ],
+   [
+    "Sheet1",
+    "A6"
+   ],
+   [
+    "Sheet1",
+    "A7"
+   ]
+  ]
+ },
+ {
+  "id": "sqrt-power",
+  "note": "SQRT and POWER",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=SQRT(16)",
+    "A2": "=SQRT(2)",
+    "A3": "=POWER(2,10)",
+    "A4": "=POWER(9,0.5)",
+    "A5": "=POWER(2,-2)",
+    "A6": "=SQRT(ABS(-49))"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ],
+   [
+    "Sheet1",
+    "A6"
+   ]
+  ]
+ },
+ {
+  "id": "float-addition",
+  "note": "floating point sum and rounding",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=0.1+0.2",
+    "A3": "=ROUND(0.1+0.2,10)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ]
+  ]
+ },
+ {
+  "id": "and-or-not",
+  "note": "AND/OR/NOT combos",
+  "sheets": {
+   "Sheet1": {
+    "A1": 5,
+    "A2": "=AND(A1>1,A1<10)",
+    "A3": "=OR(A1>10,A1=5)",
+    "A4": "=NOT(AND(TRUE,FALSE))",
+    "A5": "=AND(TRUE,TRUE,FALSE)",
+    "A6": "=OR(FALSE,FALSE)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ],
+   [
+    "Sheet1",
+    "A6"
+   ]
+  ]
+ },
+ {
+  "id": "and-or-numbers",
+  "note": "AND/OR with numeric arguments",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=AND(1,2)",
+    "A2": "=AND(1,0)",
+    "A3": "=OR(0,0,3)",
+    "A4": "=NOT(0)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ]
+  ]
+ },
+ {
+  "id": "if-lazy-branch",
+  "note": "IF does not evaluate the unused branch",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=IF(TRUE,1,1/0)",
+    "A2": "=IF(FALSE,1/0,2)",
+    "A3": "=IF(1=1,\"yes\")",
+    "A4": "=IF(0,5,6)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ]
+  ]
+ },
+ {
+  "id": "if-error-condition",
+  "note": "error in IF condition propagates",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=IF(1/0>1,1,2)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ]
+  ]
+ },
+ {
+  "id": "iferror-variants",
+  "note": "IFERROR catches all error types and passes through values",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=IFERROR(1/0,\"div\")",
+    "A2": "=IFERROR(\"a\"*1,\"val\")",
+    "A3": "=IFERROR(5,\"no\")",
+    "A4": "=IFERROR(SQRT(-1),-1)",
+    "A5": "=IFERROR(NOSUCHFN(1),\"name\")"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ]
+  ]
+ },
+ {
+  "id": "criteria-operators",
+  "note": "COUNTIF with each comparison operator",
+  "sheets": {
+   "Sheet1": {
+    "A1": 5,
+    "A2": 10,
+    "A3": 15,
+    "A4": 20,
+    "A5": 10,
+    "B1": "=COUNTIF(A1:A5,\">10\")",
+    "B2": "=COUNTIF(A1:A5,\">=10\")",
+    "B3": "=COUNTIF(A1:A5,\"<10\")",
+    "B4": "=COUNTIF(A1:A5,\"<=10\")",
+    "B5": "=COUNTIF(A1:A5,\"=10\")",
+    "B6": "=COUNTIF(A1:A5,\"<>10\")",
+    "B7": "=COUNTIF(A1:A5,10)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ],
+   [
+    "Sheet1",
+    "B5"
+   ],
+   [
+    "Sheet1",
+    "B6"
+   ],
+   [
+    "Sheet1",
+    "B7"
+   ]
+  ]
+ },
+ {
+  "id": "criteria-not-equal-text",
+  "note": "COUNTIF <>x on a text column with no blanks",
+  "sheets": {
+   "Sheet1": {
+    "A1": "x",
+    "A2": "y",
+    "A3": "x",
+    "A4": "z",
+    "B1": "=COUNTIF(A1:A4,\"<>x\")",
+    "B2": "=COUNTIF(A1:A4,\"x\")"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ]
+  ]
+ },
+ {
+  "id": "criteria-from-cell",
+  "note": "criteria built with concatenation from a cell",
+  "sheets": {
+   "Sheet1": {
+    "A1": 3,
+    "A2": 8,
+    "A3": 12,
+    "A4": 7,
+    "C1": 7,
+    "B1": "=COUNTIF(A1:A4,\">\"&C1)",
+    "B2": "=SUMIF(A1:A4,\"<=\"&C1)",
+    "B3": "=SUMIF(A1:A4,C1)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "sumif-no-sum-range",
+  "note": "SUMIF without sum_range sums the criteria range",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "A2": 20,
+    "A3": 3,
+    "A4": 40,
+    "B1": "=SUMIF(A1:A4,\">5\")",
+    "B2": "=SUMIF(A1:A4,\"<0\")"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ]
+  ]
+ },
+ {
+  "id": "averageif-sum-range",
+  "note": "AVERAGEIF with average_range and no match gives #DIV/0!",
+  "sheets": {
+   "Sheet1": {
+    "A1": "a",
+    "B1": 10,
+    "A2": "b",
+    "B2": 20,
+    "A3": "a",
+    "B3": 40,
+    "C1": "=AVERAGEIF(A1:A3,\"a\",B1:B3)",
+    "C2": "=AVERAGEIF(A1:A3,\"zzz\",B1:B3)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "C1"
+   ],
+   [
+    "Sheet1",
+    "C2"
+   ]
+  ]
+ },
+ {
+  "id": "countif-numeric-criteria-on-mixed",
+  "note": "numeric criteria ignore text cells",
+  "sheets": {
+   "Sheet1": {
+    "A1": 5,
+    "A2": "five",
+    "A3": 15,
+    "B1": "=COUNTIF(A1:A3,\">1\")",
+    "B2": "=COUNTIF(A1:A3,5)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ]
+  ]
+ },
+ {
+  "id": "countif-decimal-criteria",
+  "note": "criteria with decimal and negative numbers",
+  "sheets": {
+   "Sheet1": {
+    "A1": -1.5,
+    "A2": 0,
+    "A3": 2.25,
+    "A4": -3,
+    "B1": "=COUNTIF(A1:A4,\"<0\")",
+    "B2": "=SUMIF(A1:A4,\">-2\")",
+    "B3": "=COUNTIF(A1:A4,\"2.25\")"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "vlookup-exact",
+  "note": "VLOOKUP exact match text key",
+  "sheets": {
+   "Sheet1": {
+    "A1": "apple",
+    "B1": 1.2,
+    "C1": "fruit",
+    "A2": "carrot",
+    "B2": 0.8,
+    "C2": "veg",
+    "A3": "banana",
+    "B3": 0.5,
+    "C3": "fruit",
+    "D1": "=VLOOKUP(\"carrot\",A1:C3,2,FALSE)",
+    "D2": "=VLOOKUP(\"banana\",A1:C3,3,0)",
+    "D3": "=VLOOKUP(\"kiwi\",A1:C3,2,FALSE)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "D1"
+   ],
+   [
+    "Sheet1",
+    "D2"
+   ],
+   [
+    "Sheet1",
+    "D3"
+   ]
+  ]
+ },
+ {
+  "id": "vlookup-approx-tax-bracket",
+  "note": "VLOOKUP approximate match on sorted brackets",
+  "sheets": {
+   "Sheet1": {
+    "A1": 0,
+    "B1": 0,
+    "A2": 10000,
+    "B2": 0.1,
+    "A3": 40000,
+    "B3": 0.2,
+    "A4": 90000,
+    "B4": 0.3,
+    "D1": 25000,
+    "E1": "=VLOOKUP(D1,A1:B4,2,TRUE)",
+    "E2": "=VLOOKUP(90000,A1:B4,2)",
+    "E3": "=VLOOKUP(500000,A1:B4,2,1)",
+    "E4": "=VLOOKUP(-5,A1:B4,2,TRUE)",
+    "E5": "=VLOOKUP(9999.99,A1:B4,2,TRUE)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "E1"
+   ],
+   [
+    "Sheet1",
+    "E2"
+   ],
+   [
+    "Sheet1",
+    "E3"
+   ],
+   [
+    "Sheet1",
+    "E4"
+   ],
+   [
+    "Sheet1",
+    "E5"
+   ]
+  ]
+ },
+ {
+  "id": "vlookup-numeric-exact",
+  "note": "VLOOKUP exact on numeric ids returning text",
+  "sheets": {
+   "Sheet1": {
+    "A1": 101,
+    "B1": "Ann",
+    "A2": 205,
+    "B2": "Bob",
+    "A3": 150,
+    "B3": "Cy",
+    "C1": "=VLOOKUP(150,A1:B3,2,FALSE)",
+    "C2": "=VLOOKUP(A2,A1:B3,2,FALSE)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "C1"
+   ],
+   [
+    "Sheet1",
+    "C2"
+   ]
+  ]
+ },
+ {
+  "id": "vlookup-iferror",
+  "note": "IFERROR wrapping a missed VLOOKUP",
+  "sheets": {
+   "Sheet1": {
+    "A1": "a",
+    "B1": 1,
+    "C1": "=IFERROR(VLOOKUP(\"b\",A1:B1,2,FALSE),\"missing\")"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "C1"
+   ]
+  ]
+ },
+ {
+  "id": "index-basic",
+  "note": "INDEX into 2D range and 1D range",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "B1": 2,
+    "C1": 3,
+    "A2": 4,
+    "B2": 5,
+    "C2": 6,
+    "D1": "=INDEX(A1:C2,2,3)",
+    "D2": "=INDEX(A1:C2,1,2)",
+    "D3": "=INDEX(A1:A2,2)",
+    "D4": "=INDEX(A1:C1,1,3)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "D1"
+   ],
+   [
+    "Sheet1",
+    "D2"
+   ],
+   [
+    "Sheet1",
+    "D3"
+   ],
+   [
+    "Sheet1",
+    "D4"
+   ]
+  ]
+ },
+ {
+  "id": "index-out-of-range",
+  "note": "INDEX with row beyond range is #REF!",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "A2": 2,
+    "B1": "=INDEX(A1:A2,5)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ]
+  ]
+ },
+ {
+  "id": "match-exact",
+  "note": "MATCH type 0 on text and numbers",
+  "sheets": {
+   "Sheet1": {
+    "A1": "red",
+    "A2": "green",
+    "A3": "blue",
+    "B1": "=MATCH(\"blue\",A1:A3,0)",
+    "B2": "=MATCH(\"pink\",A1:A3,0)",
+    "C1": 10,
+    "C2": 20,
+    "C3": 30,
+    "B3": "=MATCH(20,C1:C3,0)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "match-approx",
+  "note": "MATCH type 1 on ascending numbers",
+  "sheets": {
+   "Sheet1": {
+    "A1": 10,
+    "A2": 20,
+    "A3": 30,
+    "A4": 40,
+    "B1": "=MATCH(25,A1:A4,1)",
+    "B2": "=MATCH(40,A1:A4,1)",
+    "B3": "=MATCH(5,A1:A4,1)",
+    "B4": "=MATCH(1000,A1:A4,1)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ]
+  ]
+ },
+ {
+  "id": "match-horizontal",
+  "note": "MATCH over a horizontal range",
+  "sheets": {
+   "Sheet1": {
+    "A1": "Q1",
+    "B1": "Q2",
+    "C1": "Q3",
+    "D1": "Q4",
+    "A2": "=MATCH(\"Q3\",A1:D1,0)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A2"
+   ]
+  ]
+ },
+ {
+  "id": "index-match-combo",
+  "note": "INDEX/MATCH lookup to the left",
+  "sheets": {
+   "Sheet1": {
+    "A1": "Ann",
+    "B1": "E01",
+    "A2": "Bob",
+    "B2": "E02",
+    "A3": "Cy",
+    "B3": "E03",
+    "C1": "=INDEX(A1:A3,MATCH(\"E02\",B1:B3,0))",
+    "C2": "=IFERROR(INDEX(A1:A3,MATCH(\"E99\",B1:B3,0)),\"none\")"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "C1"
+   ],
+   [
+    "Sheet1",
+    "C2"
+   ]
+  ]
+ },
+ {
+  "id": "text-concatenate",
+  "note": "CONCATENATE and & with numbers",
+  "sheets": {
+   "Sheet1": {
+    "A1": "John",
+    "A2": "Smith",
+    "A3": 42,
+    "B1": "=CONCATENATE(A1,\" \",A2)",
+    "B2": "=CONCATENATE(\"Age: \",A3)",
+    "B3": "=A1&\", \"&A2",
+    "B4": "=CONCATENATE(A1,A2,A3)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ]
+  ]
+ },
+ {
+  "id": "text-case",
+  "note": "UPPER and LOWER",
+  "sheets": {
+   "Sheet1": {
+    "A1": "Hello World 123",
+    "B1": "=UPPER(A1)",
+    "B2": "=LOWER(A1)",
+    "B3": "=UPPER(\"mixed\"&\"Case\")"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "text-trim",
+  "note": "TRIM removes leading, trailing and repeated inner spaces",
+  "sheets": {
+   "Sheet1": {
+    "A1": "   lots   of    space  ",
+    "B1": "=TRIM(A1)",
+    "B2": "=LEN(TRIM(A1))",
+    "B3": "=LEN(A1)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "text-left-right-mid",
+  "note": "LEFT RIGHT MID with defaults and overruns",
+  "sheets": {
+   "Sheet1": {
+    "A1": "Spreadsheet",
+    "B1": "=LEFT(A1,6)",
+    "B2": "=RIGHT(A1,5)",
+    "B3": "=MID(A1,7,3)",
+    "B4": "=LEFT(A1)",
+    "B5": "=RIGHT(A1)",
+    "B6": "=MID(A1,8,100)",
+    "B7": "=LEFT(A1,50)",
+    "B8": "=MID(A1,20,3)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ],
+   [
+    "Sheet1",
+    "B5"
+   ],
+   [
+    "Sheet1",
+    "B6"
+   ],
+   [
+    "Sheet1",
+    "B7"
+   ],
+   [
+    "Sheet1",
+    "B8"
+   ]
+  ]
+ },
+ {
+  "id": "text-functions-on-numbers",
+  "note": "text functions applied to numbers",
+  "sheets": {
+   "Sheet1": {
+    "A1": 12345,
+    "B1": "=LEFT(A1,2)",
+    "B2": "=LEN(A1)",
+    "B3": "=RIGHT(A1,3)+1",
+    "B4": "=MID(A1,2,2)*2"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ]
+  ]
+ },
+ {
+  "id": "text-len-variants",
+  "note": "LEN of empty string, spaces and concatenation",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=LEN(\"\")",
+    "A2": "=LEN(\"  \")",
+    "A3": "=LEN(\"abc\"&\"de\")",
+    "A4": "=LEN(3.5)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ]
+  ]
+ },
+ {
+  "id": "text-build-initials",
+  "note": "initials from first and last name",
+  "sheets": {
+   "Sheet1": {
+    "A1": "ada",
+    "A2": "lovelace",
+    "B1": "=UPPER(LEFT(A1,1))&\".\"&UPPER(LEFT(A2,1))&\".\"",
+    "B2": "=UPPER(LEFT(A1,1))&LOWER(MID(A1,2,100))"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ]
+  ]
+ },
+ {
+  "id": "nested-functions",
+  "note": "functions nested several deep",
+  "sheets": {
+   "Sheet1": {
+    "A1": 3,
+    "A2": 7,
+    "A3": 11,
+    "B1": "=ROUND(SQRT(SUM(A1:A3)*AVERAGE(A1:A3)),2)",
+    "B2": "=MAX(MIN(A1:A3),MOD(A3,A2))",
+    "B3": "=IF(AND(SUM(A1:A3)>20,COUNT(A1:A3)=3),UPPER(\"ok\"),\"no\")",
+    "B4": "=ABS(INT(-SUM(A1,A2)/2))"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ],
+   [
+    "Sheet1",
+    "B4"
+   ]
+  ]
+ },
+ {
+  "id": "nested-lookup-in-math",
+  "note": "lookup result used in arithmetic",
+  "sheets": {
+   "Sheet1": {
+    "A1": "a",
+    "B1": 5,
+    "A2": "b",
+    "B2": 7,
+    "C1": "=VLOOKUP(\"a\",A1:B2,2,FALSE)*VLOOKUP(\"b\",A1:B2,2,FALSE)+INDEX(B1:B2,MATCH(\"b\",A1:A2,0))"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "C1"
+   ]
+  ]
+ },
+ {
+  "id": "function-name-case",
+  "note": "function names are case-insensitive",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "A2": 2,
+    "B1": "=sum(A1:A2)",
+    "B2": "=Max(A1,A2)",
+    "B3": "=a1+a2"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "whitespace-in-formula",
+  "note": "spaces inside formulas are ignored",
+  "sheets": {
+   "Sheet1": {
+    "A1": 4,
+    "B1": "= A1 + 2 * 3",
+    "B2": "=SUM( A1 , 1 )"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ]
+  ]
+ },
+ {
+  "id": "chain-25-linear",
+  "note": "25-cell dependency chain A1..A25 each adding its row number",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "A2": "=A1+2",
+    "A3": "=A2+3",
+    "A4": "=A3+4",
+    "A5": "=A4+5",
+    "A6": "=A5+6",
+    "A7": "=A6+7",
+    "A8": "=A7+8",
+    "A9": "=A8+9",
+    "A10": "=A9+10",
+    "A11": "=A10+11",
+    "A12": "=A11+12",
+    "A13": "=A12+13",
+    "A14": "=A13+14",
+    "A15": "=A14+15",
+    "A16": "=A15+16",
+    "A17": "=A16+17",
+    "A18": "=A17+18",
+    "A19": "=A18+19",
+    "A20": "=A19+20",
+    "A21": "=A20+21",
+    "A22": "=A21+22",
+    "A23": "=A22+23",
+    "A24": "=A23+24",
+    "A25": "=A24+25",
+    "B1": "=A25*2"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A25"
+   ],
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "A13"
+   ]
+  ]
+ },
+ {
+  "id": "chain-30-upward",
+  "note": "30-cell chain referencing downward rows (evaluation order not row order)",
+  "sheets": {
+   "Sheet1": {
+    "A30": 2,
+    "A29": "=A30*1.1",
+    "A28": "=A29*1.1",
+    "A27": "=A28*1.1",
+    "A26": "=A27*1.1",
+    "A25": "=A26*1.1",
+    "A24": "=A25*1.1",
+    "A23": "=A24*1.1",
+    "A22": "=A23*1.1",
+    "A21": "=A22*1.1",
+    "A20": "=A21*1.1",
+    "A19": "=A20*1.1",
+    "A18": "=A19*1.1",
+    "A17": "=A18*1.1",
+    "A16": "=A17*1.1",
+    "A15": "=A16*1.1",
+    "A14": "=A15*1.1",
+    "A13": "=A14*1.1",
+    "A12": "=A13*1.1",
+    "A11": "=A12*1.1",
+    "A10": "=A11*1.1",
+    "A9": "=A10*1.1",
+    "A8": "=A9*1.1",
+    "A7": "=A8*1.1",
+    "A6": "=A7*1.1",
+    "A5": "=A6*1.1",
+    "A4": "=A5*1.1",
+    "A3": "=A4*1.1",
+    "A2": "=A3*1.1",
+    "A1": "=A2*1.1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A15"
+   ]
+  ]
+ },
+ {
+  "id": "chain-fibonacci",
+  "note": "fibonacci over 30 rows, diamond-shaped dependencies",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "A2": 1,
+    "A3": "=A2+A1",
+    "A4": "=A3+A2",
+    "A5": "=A4+A3",
+    "A6": "=A5+A4",
+    "A7": "=A6+A5",
+    "A8": "=A7+A6",
+    "A9": "=A8+A7",
+    "A10": "=A9+A8",
+    "A11": "=A10+A9",
+    "A12": "=A11+A10",
+    "A13": "=A12+A11",
+    "A14": "=A13+A12",
+    "A15": "=A14+A13",
+    "A16": "=A15+A14",
+    "A17": "=A16+A15",
+    "A18": "=A17+A16",
+    "A19": "=A18+A17",
+    "A20": "=A19+A18",
+    "A21": "=A20+A19",
+    "A22": "=A21+A20",
+    "A23": "=A22+A21",
+    "A24": "=A23+A22",
+    "A25": "=A24+A23",
+    "A26": "=A25+A24",
+    "A27": "=A26+A25",
+    "A28": "=A27+A26",
+    "A29": "=A28+A27",
+    "A30": "=A29+A28"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A30"
+   ],
+   [
+    "Sheet1",
+    "A20"
+   ]
+  ]
+ },
+ {
+  "id": "diamond-dependencies",
+  "note": "shared dependency used through multiple paths",
+  "sheets": {
+   "Sheet1": {
+    "A1": 2,
+    "B1": "=A1+1",
+    "B2": "=A1*3",
+    "C1": "=B1+B2",
+    "C2": "=B1*B2",
+    "D1": "=C1+C2+A1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "D1"
+   ]
+  ]
+ },
+ {
+  "id": "forward-reference",
+  "note": "formula referencing a cell defined later/lower",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=C5*2",
+    "C5": "=D9+1",
+    "D9": 10
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ]
+  ]
+ },
+ {
+  "id": "cross-sheet-basic",
+  "note": "reference to another sheet",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=Sheet2!A1+Sheet2!B2"
+   },
+   "Sheet2": {
+    "A1": 10,
+    "B2": 5
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ]
+  ]
+ },
+ {
+  "id": "cross-sheet-quoted-range",
+  "note": "quoted sheet name with space and a range",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=SUM('My Sheet'!A1:B3)",
+    "A2": "='My Sheet'!B3*2"
+   },
+   "My Sheet": {
+    "A1": 1,
+    "A2": 2,
+    "A3": 3,
+    "B1": 4,
+    "B2": 5,
+    "B3": 6
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ]
+  ]
+ },
+ {
+  "id": "cross-sheet-back-and-forth",
+  "note": "dependencies going Sheet1->Sheet2->Sheet1",
+  "sheets": {
+   "Sheet1": {
+    "A1": 5,
+    "A2": "=Sheet2!A1*2"
+   },
+   "Sheet2": {
+    "A1": "=Sheet1!A1+1"
+   }
+  },
+  "check": [
+   [
+    "Sheet2",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ]
+  ]
+ },
+ {
+  "id": "cross-sheet-lookup",
+  "note": "VLOOKUP into a table on another sheet",
+  "sheets": {
+   "Sheet1": {
+    "A1": "P2",
+    "B1": "=VLOOKUP(A1,Prices!A1:B3,2,FALSE)",
+    "B2": "=SUMIF(Prices!A1:A3,\"<>P2\",Prices!B1:B3)"
+   },
+   "Prices": {
+    "A1": "P1",
+    "B1": 9.5,
+    "A2": "P2",
+    "B2": 12,
+    "A3": "P3",
+    "B3": 3.25
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ]
+  ]
+ },
+ {
+  "id": "cross-sheet-absolute",
+  "note": "absolute refs across sheets",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=Sheet2!$A$1*Sheet2!A$2"
+   },
+   "Sheet2": {
+    "A1": 3,
+    "A2": 4
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ]
+  ]
+ },
+ {
+  "id": "cross-sheet-empty-cell",
+  "note": "reference to empty cell on another sheet",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=Sheet2!Z99+1"
+   },
+   "Sheet2": {
+    "A1": 1
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ]
+  ]
+ },
+ {
+  "id": "cross-sheet-chain-24",
+  "note": "24-step chain alternating between two sheets",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "A2": "=Sheet2!A1*2",
+    "A3": "=Sheet2!A2*2",
+    "A4": "=Sheet2!A3*2",
+    "A5": "=Sheet2!A4*2",
+    "A6": "=Sheet2!A5*2",
+    "A7": "=Sheet2!A6*2",
+    "A8": "=Sheet2!A7*2",
+    "A9": "=Sheet2!A8*2",
+    "A10": "=Sheet2!A9*2",
+    "A11": "=Sheet2!A10*2",
+    "A12": "=Sheet2!A11*2",
+    "A13": "=Sheet2!A12*2"
+   },
+   "Sheet2": {
+    "A1": "=Sheet1!A1+1",
+    "A2": "=Sheet1!A2+1",
+    "A3": "=Sheet1!A3+1",
+    "A4": "=Sheet1!A4+1",
+    "A5": "=Sheet1!A5+1",
+    "A6": "=Sheet1!A6+1",
+    "A7": "=Sheet1!A7+1",
+    "A8": "=Sheet1!A8+1",
+    "A9": "=Sheet1!A9+1",
+    "A10": "=Sheet1!A10+1",
+    "A11": "=Sheet1!A11+1",
+    "A12": "=Sheet1!A12+1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A13"
+   ],
+   [
+    "Sheet2",
+    "A12"
+   ]
+  ]
+ },
+ {
+  "id": "err-div0",
+  "note": "division by zero and by empty cell",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=1/0",
+    "A2": "=5/B1",
+    "A3": "=MOD(5,0)",
+    "A4": "=0/0"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ]
+  ]
+ },
+ {
+  "id": "err-div0-propagates",
+  "note": "error propagates through arithmetic and functions",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=1/0",
+    "A2": "=A1+1",
+    "A3": "=SUM(A1,2)",
+    "A4": "=A1&\"x\"",
+    "A5": "=ROUND(A1,2)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ],
+   [
+    "Sheet1",
+    "A4"
+   ],
+   [
+    "Sheet1",
+    "A5"
+   ]
+  ]
+ },
+ {
+  "id": "err-in-range-aggregate",
+  "note": "SUM/COUNTIF over range containing an error",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "A2": "=\"a\"*2",
+    "A3": 3,
+    "B1": "=SUM(A1:A3)",
+    "B2": "=MAX(A1:A3)",
+    "B3": "=COUNT(A1:A3)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "err-name-unknown-function",
+  "note": "unknown function name is #NAME?",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=FOOBAR(1)",
+    "A2": "=A1+1",
+    "A3": "=SUMM(1,2)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ]
+  ]
+ },
+ {
+  "id": "err-value-sqrt-text",
+  "note": "text argument to numeric function is #VALUE!",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=SQRT(\"four\")",
+    "A2": "=ABS(\"x\")",
+    "A3": "=ROUND(\"x\",1)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ]
+  ]
+ },
+ {
+  "id": "err-na-lookup",
+  "note": "lookup misses produce #N/A and propagate",
+  "sheets": {
+   "Sheet1": {
+    "A1": "a",
+    "A2": "b",
+    "B1": "=MATCH(\"c\",A1:A2,0)",
+    "B2": "=B1+1",
+    "B3": "=VLOOKUP(\"z\",A1:A2,1,FALSE)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "err-first-wins",
+  "note": "first error encountered left-to-right in binary op",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=1/0+\"a\"*1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ]
+  ]
+ },
+ {
+  "id": "err-ref-index",
+  "note": "#REF! from INDEX outside range used in arithmetic",
+  "sheets": {
+   "Sheet1": {
+    "A1": 5,
+    "B1": "=INDEX(A1:A1,1,3)+1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ]
+  ]
+ },
+ {
+  "id": "err-iferror-recovers-chain",
+  "note": "IFERROR stops propagation downstream",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=1/0",
+    "A2": "=IFERROR(A1,0)+10",
+    "A3": "=A2*2"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ]
+  ]
+ },
+ {
+  "id": "circ-self",
+  "note": "cell referencing itself is an error",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=A1+1",
+    "B1": 5
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "B1"
+   ]
+  ]
+ },
+ {
+  "id": "circ-two-cell",
+  "note": "two-cell loop",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=B1",
+    "B1": "=A1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "B1"
+   ]
+  ]
+ },
+ {
+  "id": "circ-three-cell",
+  "note": "three-cell circular chain A1->B1->C1->A1",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=B1+1",
+    "B1": "=C1+1",
+    "C1": "=A1+1",
+    "D1": 10
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "C1"
+   ],
+   [
+    "Sheet1",
+    "D1"
+   ]
+  ]
+ },
+ {
+  "id": "circ-three-cell-downstream",
+  "note": "cell depending on a 3-cycle is also an error; independent cell fine",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=C1*2",
+    "B1": "=A1+1",
+    "C1": "=B1-1",
+    "D1": "=A1+5",
+    "E1": "=7*6"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "D1"
+   ],
+   [
+    "Sheet1",
+    "E1"
+   ]
+  ]
+ },
+ {
+  "id": "circ-range-includes-self",
+  "note": "SUM range that includes its own cell",
+  "sheets": {
+   "Sheet1": {
+    "A1": 1,
+    "A2": 2,
+    "A3": "=SUM(A1:A3)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A3"
+   ]
+  ]
+ },
+ {
+  "id": "circ-cross-sheet",
+  "note": "3-cell cycle spanning sheets",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=Sheet2!A1+1",
+    "B1": 3
+   },
+   "Sheet2": {
+    "A1": "=Sheet3!A1+1"
+   },
+   "Sheet3": {
+    "A1": "=Sheet1!A1+1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet2",
+    "A1"
+   ],
+   [
+    "Sheet3",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "B1"
+   ]
+  ]
+ },
+ {
+  "id": "circ-long-loop",
+  "note": "long 25-cell cycle must not hang",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=A2+1",
+    "A2": "=A3+1",
+    "A3": "=A4+1",
+    "A4": "=A5+1",
+    "A5": "=A6+1",
+    "A6": "=A7+1",
+    "A7": "=A8+1",
+    "A8": "=A9+1",
+    "A9": "=A10+1",
+    "A10": "=A11+1",
+    "A11": "=A12+1",
+    "A12": "=A13+1",
+    "A13": "=A14+1",
+    "A14": "=A15+1",
+    "A15": "=A16+1",
+    "A16": "=A17+1",
+    "A17": "=A18+1",
+    "A18": "=A19+1",
+    "A19": "=A20+1",
+    "A20": "=A21+1",
+    "A21": "=A22+1",
+    "A22": "=A23+1",
+    "A23": "=A24+1",
+    "A24": "=A25+1",
+    "A25": "=A1+1",
+    "B1": "=1+1"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A25"
+   ],
+   [
+    "Sheet1",
+    "B1"
+   ]
+  ]
+ },
+ {
+  "id": "text-cell-raw",
+  "note": "raw text and raw booleans pass through references",
+  "sheets": {
+   "Sheet1": {
+    "A1": "hello",
+    "A2": true,
+    "B1": "=A1",
+    "B2": "=A2",
+    "B3": "=NOT(A2)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "B1"
+   ],
+   [
+    "Sheet1",
+    "B2"
+   ],
+   [
+    "Sheet1",
+    "B3"
+   ]
+  ]
+ },
+ {
+  "id": "boolean-literals-ops",
+  "note": "TRUE/FALSE literals in comparisons and IF",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=TRUE=TRUE",
+    "A2": "=IF(FALSE,1,2)",
+    "A3": "=AND(TRUE,NOT(FALSE))"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A2"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ]
+  ]
+ },
+ {
+  "id": "power-function-vs-operator",
+  "note": "POWER equals ^ operator; ^ then divide",
+  "sheets": {
+   "Sheet1": {
+    "A1": "=POWER(3,3)=3^3",
+    "A3": "=10^2/10"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "A1"
+   ],
+   [
+    "Sheet1",
+    "A3"
+   ]
+  ]
+ },
+ {
+  "id": "commission-table",
+  "note": "ordinary sales commission: IF over threshold with rate cells",
+  "sheets": {
+   "Sheet1": {
+    "A1": "Rep",
+    "B1": "Sales",
+    "A2": "Ann",
+    "B2": 12000,
+    "A3": "Bob",
+    "B3": 8000,
+    "A4": "Cy",
+    "B4": 15500,
+    "E1": 10000,
+    "E2": 0.05,
+    "E3": 0.08,
+    "C2": "=B2*IF(B2>$E$1,$E$3,$E$2)",
+    "C3": "=B3*IF(B3>$E$1,$E$3,$E$2)",
+    "C4": "=B4*IF(B4>$E$1,$E$3,$E$2)",
+    "C5": "=SUM(C2:C4)",
+    "C6": "=COUNTIF(B2:B4,\">\"&E1)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "C2"
+   ],
+   [
+    "Sheet1",
+    "C3"
+   ],
+   [
+    "Sheet1",
+    "C4"
+   ],
+   [
+    "Sheet1",
+    "C5"
+   ],
+   [
+    "Sheet1",
+    "C6"
+   ]
+  ]
+ },
+ {
+  "id": "weighted-grade",
+  "note": "weighted average grade with weights",
+  "sheets": {
+   "Sheet1": {
+    "A1": 0.3,
+    "A2": 0.3,
+    "A3": 0.4,
+    "B1": 80,
+    "B2": 70,
+    "B3": 95,
+    "C1": "=A1*B1+A2*B2+A3*B3",
+    "C2": "=ROUND(C1,1)",
+    "C3": "=SUM(A1:A3)"
+   }
+  },
+  "check": [
+   [
+    "Sheet1",
+    "C1"
+   ],
+   [
+    "Sheet1",
+    "C2"
+   ],
+   [
+    "Sheet1",
+    "C3"
+   ]
+  ]
+ }
+]
