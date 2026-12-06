@@ -416,7 +416,7 @@ export function Stage({ s }: { s: DeckStore }) {
           const stale = v && v.ok && v.stale, err = v && !v.ok;
           if (!stale && !err && !s.sel.has(e.id)) return null;
           return (
-            <div key={e.id} className={'linked-chip' + (stale ? ' stale' : '') + (err ? ' err' : '')} style={{ left: e.x + e.w, top: e.y, transform: 'translate(-100%, -115%) scale(' + Math.min(2.2, 1 / scale) + ')' }}>
+            <div key={e.id} className={'linked-chip' + (stale ? ' stale' : '') + (err ? ' err' : '')} style={{ left: e.x + e.w - 6, top: e.y, transform: 'translate(-100%, -50%) scale(' + Math.min(2.2, 1 / scale) + ')' }}>
               <span>{err ? 'Link broken: ' + (v as { error: string }).error : stale ? 'The sheet changed' : 'Linked to ' + e.link!.sheet + '!' + e.link!.range}</span>
               {stale && <button type="button" onClick={() => s.updateLinked([e.id])}>Update</button>}
               <a href={'/sheets#' + encodeURIComponent(e.link!.sheet) + '!' + e.link!.range} target="_blank" rel="noopener">Open sheet</a>
