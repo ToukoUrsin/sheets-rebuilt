@@ -1,6 +1,6 @@
 # Round 1 submission text
 
-Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This file holds the exact text entered in the forms. Numbers come from numbers.json.
+Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This file holds the exact text entered in the forms. Numbers come from numbers.json. Submitted 2026-12-06: Unstop Idea submission saved; haX.baby Round 1 reference CLN-R1-H3KY58 (registration CLN-J4CTT2).
 
 ## Unstop: Idea submission
 
@@ -16,9 +16,9 @@ Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This f
 
 **Portfolio link:** https://hk-clone-hackathon-hax-ba.fly.dev
 
-**Idea / replication proposal title:** Slides, rebuilt: a clean-room presentation editor whose dossier was written in itself, with a chart linked to a clean-room spreadsheet
+**Idea / replication proposal title:** Slides, rebuilt: a clean-room presentation editor whose dossier was made in itself, with a chart linked to my own sheet
 
-**Flagship reference software studied:** Google Slides (web): filmstrip, canvas, text and shape boxes, smart guides, rich text with IME, undo, present mode, PDF export; plus Google Sheets for the linked chart
+**Flagship reference software studied:** Google Slides (web): filmstrip, canvas, text and shape boxes, smart guides, rich text with IME, undo, present, PDF export; Google Sheets for the linked chart
 
 **Reference product URL:** https://workspace.google.com/products/slides/
 
@@ -85,6 +85,6 @@ Verification, all in the repository:
 
 Finale plan: the same method on the revealed product: core behaviours written down in the first hours, one renderer, a hostile-input suite written before the features, every bug turned into a test, live deploy from hour 6.
 
-**Primary stack for the 72-hour Finale:** React 19 + TypeScript + Vite, hand-written CSS with tokens, Vitest and Playwright (Chromium, WebKit, Firefox), IndexedDB; static deploy on Fly.io from hour 6; no UI kit or template
+**Primary stack for the 72-hour Finale:** React 19, TypeScript, Vite, hand-written CSS tokens, Vitest + Playwright (Chromium, WebKit, Firefox), IndexedDB; static deploy on Fly.io from hour 6; no UI kit
 
 **AI tools plan & disclosure:** Solo entry, built with AI coding agents: Claude (Anthropic) through Claude Code. I set the brief, the quality bar and the process the agents work to (idea first, one build, measure everything, independent judges) and decide what ships; the agents designed and wrote the code, tests and the dossier deck. Separate agents wrote the formula oracle cases without seeing the engine, and fresh agents judged each round. In the Finale I work the same way. No third-party templates or UI kits; open-source libraries are React, Vite, Vitest, Playwright and Lucide icons. Disclosed in the README and the dossier.
