@@ -305,8 +305,9 @@ async def persists_after_reload(pg, base):
 
 async def main():
     port = free_port()
-    srv = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), 'spa.py'), APP, str(port)])
-    base = 'http://127.0.0.1:%d' % port
+    # APP is a built directory served locally, or the URL of a live deploy
+    srv = subprocess.Popen(['true']) if APP.startswith('http') else subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), 'spa.py'), APP, str(port)])
+    base = APP.rstrip('/') if APP.startswith('http') else 'http://127.0.0.1:%d' % port
     time.sleep(0.6)
     results = []
     try:

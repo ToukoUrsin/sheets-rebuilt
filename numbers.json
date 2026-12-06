@@ -64,14 +64,15 @@
       ]
     },
     "pdf": {
-      "words": 1788,
-      "within1px": 1784,
+      "words": 1777,
+      "within1px": 1773,
       "unmatched": 3,
       "maxOff": 4.712
     },
     "linked": {
       "edits": 30,
       "bars": 1404,
+      "tableCells": 450,
       "mismatches": 0
     }
   }

@@ -12,7 +12,7 @@ Built by Touko Ursin with AI agents (Claude). Every number below and in the deck
 ## Try it in one minute
 
 1. Open the live link. You are looking at the dossier. Double-click any text and type: your first edit makes your own copy (the URL changes to `/d/<id>`; the original stays as it is).
-2. Go to slide 9. The chart reads `Compare!A3:C29` from the spreadsheet. Open `/sheets`, type another country in `Compare!B2`, come back: the chart says the sheet changed. Press **Update**, then **Ctrl+Z** to put the old values back.
+2. Go to slide 9. The chart reads `Compare!A3:C29` and the table `Compare!A25:D29` from the spreadsheet. Open `/sheets`, type another country in `Compare!B2`, come back: both say the sheet changed. Press **Update**, then **Ctrl+Z** to put the old values back.
 3. Press **X** to explode the slide into its layers, **Ctrl+Enter** to present, **Export PDF** to print the deck to a PDF with real text.
 
 ## The numbers
@@ -20,8 +20,8 @@ Built by Touko Ursin with AI agents (Claude). Every number below and in the deck
 | What | Result |
 |---|---|
 | Hostile-edit suite (Playwright, real keys) | 19 cases, 55/55 runs pass in Chromium 156, WebKit 27, Firefox 157 |
-| PDF export vs screen | 1,784 of 1,788 words within 1 px of where the editor draws them; 3 read differently by pdftotext, one colour emoji 4.7 px off |
-| Linked chart | 0 wrong bars out of 1,404 after 30 random edits typed into the Sheets UI, each bar checked against the raw CO2 file |
+| PDF export vs screen | 1,773 of 1,777 words within 1 px of where the editor draws them; 3 read differently by pdftotext, one colour emoji 4.7 px off |
+| Linked chart and table | 0 wrong values out of 1,854 (1,404 chart bars, 450 table cells) after 30 random edits typed into the Sheets UI, each checked against the raw CO2 file |
 | Formula engine vs LibreOffice | 111/111 held-out cases match |
 | Incremental recalculation | 162 of 17,220 formulas in 6.38 ms median (95% CI 6.26–6.57), against 111.8 ms for all: 17.5× faster; 0 mismatches over 40 edits |
 | Unit and engine tests (Vitest) | 198 pass, 0 fail |

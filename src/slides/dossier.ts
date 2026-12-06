@@ -10,7 +10,7 @@ export const REPO = 'https://github.com/ToukoUrsin/sheets-rebuilt';
 type NS = typeof N & { slides?: {
   suite?: { cases: number; passed: number; total: number; engines: string[] };
   pdf?: { words: number; within1px: number; unmatched: number; maxOff: number };
-  linked?: { edits: number; bars: number; mismatches: number };
+  linked?: { edits: number; bars: number; tableCells: number; mismatches: number };
 } };
 const n = N as NS;
 const sl = n.slides;
@@ -185,22 +185,25 @@ export function dossierDeck(): Deck {
 
   // 9 linked chart
   const chart: El = {
-    ...shape('rect', 46, 104, 600, 388, '#ffffff'), type: 'chart', color: INK,
+    ...shape('rect', 46, 104, 548, 388, '#ffffff'), type: 'chart', color: INK,
     paras: P('CO2 per person (tonnes), from the Compare sheet'),
     link: { sheet: 'Compare', range: 'A3:C29' },
     chart: { labels: [], series: [], at: 0 },
   };
   add([
-    ...head('Linked to Sheets, rebuilt', 'This chart reads the spreadsheet'),
+    ...head('Linked to Sheets, rebuilt', 'This chart and table read the spreadsheet'),
     chart,
-    ...card(664, 104, 250, 388, P(
+    ...card(608, 104, 306, 124, P(
       '**Try it**',
-      '1. Open /sheets and go to the Compare tab.',
-      '2. Type another country in B2, for example Germany.',
-      '3. Come back here. The chart says the sheet changed; press Update.',
-      '',
-      'The values come from the same formula engine that passes ' + n.oracle.matched + '/' + n.oracle.cases + ' LibreOffice cases. Undo puts the old chart back.',
-    ), { size: 14 }),
+      '1. Open /sheets, Compare tab.',
+      '2. Type another country in B2.',
+      '3. Come back: the chart and the table say the sheet changed. Press Update; undo puts the old values back.',
+    ), { size: 13 }),
+    {
+      ...shape('rect', 608, 250, 306, 230, '#ffffff'), type: 'table', color: INK, size: 12,
+      link: { sheet: 'Compare', range: 'A25:D29', header: 'A3:D3' },
+      table: { head: [], rows: [], at: 0 },
+    } as El,
   ]);
 
   // 10 numbers
@@ -217,7 +220,7 @@ export function dossierDeck(): Deck {
     ...big(634, 104, 280, 182, k(n.tests.passed) + ' tests', 'pass in the repository: text model, links, formula engine, oracle and app.'),
     ...(sl?.suite ? big(46, 300, 280, 196, sl.suite.passed + '/' + sl.suite.total, 'hostile-edit runs pass: ' + sl.suite.cases + ' cases in ' + sl.suite.engines.join(', ') + ', driven by Playwright.') : big(46, 300, 280, 196, '—', 'Hostile-edit suite: see numbers.json')),
     ...(sl?.pdf ? big(340, 300, 280, 196, k(sl.pdf.within1px) + '/' + k(sl.pdf.words), 'words in this PDF sit within 1 px of where the editor draws them. ' + (sl.pdf.words - sl.pdf.within1px) + ' do not: ' + sl.pdf.unmatched + ' read differently by pdftotext, the rest at most ' + fx(sl.pdf.maxOff, 1) + ' px off (a colour emoji).') : big(340, 300, 280, 196, '—', 'PDF fidelity: see numbers.json')),
-    ...(sl?.linked ? big(634, 300, 280, 196, sl.linked.mismatches + ' wrong', 'bars out of ' + k(sl.linked.bars) + ' after ' + sl.linked.edits + ' random edits typed into the Sheets UI, each checked against the raw CO2 data.') : big(634, 300, 280, 196, '—', 'Linked chart: see numbers.json')),
+    ...(sl?.linked ? big(634, 300, 280, 196, sl.linked.mismatches + ' wrong', 'values out of ' + k(sl.linked.bars + sl.linked.tableCells) + ' (chart bars and table cells) after ' + sl.linked.edits + ' random edits typed into the Sheets UI, each checked against the raw CO2 data.') : big(634, 300, 280, 196, '—', 'Linked chart: see numbers.json')),
   ]);
 
   // 11 shipped proof and roles

@@ -9,7 +9,11 @@ import sys, json, time, random, asyncio, subprocess, socket, os, re
 from playwright.async_api import async_playwright
 
 APP = sys.argv[1]; N = int(sys.argv[2]) if len(sys.argv) > 2 else 30; OUT = sys.argv[3] if len(sys.argv) > 3 else None
-data = json.load(open(os.path.join(APP, 'data', 'co2.json')))
+if APP.startswith('http'):
+    import urllib.request
+    data = json.load(urllib.request.urlopen(APP.rstrip('/') + '/data/co2.json'))
+else:
+    data = json.load(open(os.path.join(APP, 'data', 'co2.json')))
 oracle = {}
 for c, iso, y, pop, co2 in data['rows']:
     oracle[(c, y)] = round(co2 * 1e6 / pop + 1e-12, 2) if pop else None
@@ -31,9 +35,10 @@ async def bars(dp):
 
 async def main():
     port = free_port()
-    srv = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), 'spa.py'), APP, str(port)])
-    base = 'http://127.0.0.1:%d' % port; time.sleep(0.6)
-    checks = []; mismatches = 0; t_all = time.time()
+    # APP is a built directory served locally, or the URL of a live deploy
+    srv = subprocess.Popen(['true']) if APP.startswith('http') else subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), 'spa.py'), APP, str(port)])
+    base = APP.rstrip('/') if APP.startswith('http') else 'http://127.0.0.1:%d' % port; time.sleep(0.6)
+    checks = []; mismatches = 0; t_all = time.time(); tcells = [0]
     try:
         async with async_playwright() as p:
             br = await p.chromium.launch(); ctx = await br.new_context(viewport={'width': 1400, 'height': 900})
@@ -55,7 +60,10 @@ async def main():
                 await dp.bring_to_front()
                 await dp.evaluate('window.dispatchEvent(new Event("focus"))')
                 await dp.wait_for_function('window.__slides.staleCount() > 0', timeout=8000)
-                await dp.locator('.linked-chip button', has_text='Update').first.click()
+                for _ in range(4):  # one Update chip per linked object (the chart and the table)
+                    if await dp.evaluate('window.__slides.staleCount()') == 0: break
+                    await dp.locator('.linked-chip button', has_text='Update').first.click()
+                    await dp.wait_for_timeout(80)
                 await dp.wait_for_function('window.__slides.staleCount() === 0', timeout=8000)
                 await dp.wait_for_timeout(60)
                 got = await bars(dp)
@@ -73,6 +81,20 @@ async def main():
                 for c in pair:
                     for y in range(2000, 2026):
                         if (c, y) in oracle and oracle[(c, y)] is not None and (c, y) not in seen: bad.append('missing bar %s %d' % (c, y))
+                # the linked table: years 2021-2025, both countries and the ratio, as the sheet displays them
+                rows = await dp.evaluate("[...document.querySelectorAll('.stage table.ltable tbody tr')].map(tr => [...tr.children].map(td => td.textContent))")
+                if len(rows) != 5: bad.append('table rows %d' % len(rows))
+                for row in rows:
+                    y = int(row[0]); vals = []
+                    for c, cell in zip(pair, row[1:3]):
+                        exp = oracle.get((c, y))
+                        want = 'no data' if exp is None else '%.2f' % exp
+                        if cell != want: bad.append('table %s %d: shown %s, data %s' % (c, y, cell, want))
+                        vals.append(exp)
+                    if all(v is not None for v in vals) and vals[1]:
+                        r = round(vals[0] / vals[1] + 1e-12, 2)
+                        if row[3] != '%.2f' % r: bad.append('table ratio %d: shown %s, data %.2f' % (y, row[3], r))
+                    tcells[0] += 3
                 if ratios and max(ratios) - min(ratios) > 1e-6 * max(ratios) + 1e-9: bad.append('heights not proportional')
                 if len(set(pair)) == 2 and 'Atlantis' not in pair:
                     pass
@@ -80,13 +102,15 @@ async def main():
                 checks.append({'edit': k + 1, 'cell': 'BC'[col] + '2', 'value': name, 'bars': len(got), 'bad': bad[:5]})
             # one undo returns the chart to the previous snapshot
             before = await bars(dp)
-            await dp.keyboard.press('Escape'); await dp.keyboard.press('ControlOrMeta+z'); await dp.wait_for_timeout(150)
+            await dp.keyboard.press('Escape')
+            for _ in range(2):  # the table's Update, then the chart's
+                await dp.keyboard.press('ControlOrMeta+z'); await dp.wait_for_timeout(150)
             after = await bars(dp)
-            undo_ok = [b['t'] for b in before] != [b['t'] for b in after] and await dp.evaluate('window.__slides.staleCount() > 0')
+            undo_ok = [b['t'] for b in before] != [b['t'] for b in after] and await dp.evaluate('window.__slides.staleCount() === 2')
             await br.close()
     finally:
         srv.kill()
-    out = {'edits': N, 'bars': sum(c['bars'] for c in checks), 'mismatches': mismatches, 'undoRestores': undo_ok, 'pageErrors': errs, 'seconds': round(time.time() - t_all, 1), 'checks': checks}
+    out = {'edits': N, 'bars': sum(c['bars'] for c in checks), 'tableCells': tcells[0], 'mismatches': mismatches, 'undoRestores': undo_ok, 'pageErrors': errs, 'seconds': round(time.time() - t_all, 1), 'checks': checks}
     print(json.dumps(out, ensure_ascii=False, indent=1))
     if OUT: json.dump(out, open(OUT, 'w'), ensure_ascii=False, indent=1)
     sys.exit(0 if mismatches == 0 and undo_ok and not errs else 1)

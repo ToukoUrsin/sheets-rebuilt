@@ -86,7 +86,7 @@ it.runIf(RUN)('benchmark: incremental vs full recalculation', () => {
   const slides = {
     suite: engines.length ? { cases: Math.max(...engines.map((e) => e.results.length)), passed: engines.reduce((a, e) => a + e.passed, 0), total: engines.reduce((a, e) => a + e.total, 0), engines: engines.map((e) => nice[e.engine] + ' ' + String(e.version).split('.')[0]) } : undefined,
     pdf: pdf ? { words: pdf.words, within1px: pdf.within1px, unmatched: pdf.unmatched, maxOff: pdf.maxDy } : undefined,
-    linked: linked ? { edits: linked.edits, bars: linked.bars, mismatches: linked.mismatches } : undefined,
+    linked: linked ? { edits: linked.edits, bars: linked.bars, tableCells: linked.tableCells ?? 0, mismatches: linked.mismatches } : undefined,
   };
 
   const out = {

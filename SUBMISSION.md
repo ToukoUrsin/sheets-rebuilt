@@ -27,7 +27,7 @@ Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This f
 **Past shipped work**
 
 1. **Slides, rebuilt and Sheets, rebuilt (this entry)** (live app): https://hk-clone-hackathon-hax-ba.fly.dev  
-   What does this prove? A presentation editor built from scratch without contentEditable: 19 hostile-edit cases pass 55/55 runs in Chromium 156, WebKit 27, Firefox 157; the exported PDF puts 1,784 of 1,788 words within 1 px of the screen; a chart linked to my own spreadsheet engine (111/111 cases match LibreOffice) had 0 wrong bars in 1,404.
+   What does this prove? A presentation editor built from scratch without contentEditable: 19 hostile-edit cases pass 55/55 runs in Chromium 156, WebKit 27, Firefox 157; the exported PDF puts 1,773 of 1,777 words within 1 px of the screen; a chart linked to my own spreadsheet engine (111/111 cases match LibreOffice) had 0 wrong values in 1,854.
 2. **Fearless Forecast** (live app): https://hk-cloud9.fly.dev  
    What does this prove? Predicts the next ban or pick in a League of Legends Fearless series: 54.7% top-5 accuracy against 45.5% for the best simple ranking on 9,032 held-out 2026 actions. I ship a measured product end to end, data to deployed UI.
 3. **SteadyBeat** (live app): https://hk-qnx.fly.dev  
@@ -77,8 +77,8 @@ Edge cases handled (each one tested):
 
 Verification, all in the repository:
 1. Hostile-edit suite: 19 cases with real key presses in Playwright, 55/55 runs pass in Chromium 156, WebKit 27, Firefox 157.
-2. PDF fidelity: every word in the exported PDF compared with the editor: 1,784 of 1,788 within 1 px.
-3. Linked chart: 30 random edits typed into the Sheets UI, each chart checked bar by bar against the raw CO2 file: 0 wrong of 1,404.
+2. PDF fidelity: every word in the exported PDF compared with the editor: 1,773 of 1,777 within 1 px.
+3. Linked chart and table: 30 random edits typed into the Sheets UI, each chart bar and table cell checked against the raw CO2 file: 0 wrong of 1,854.
 4. Formula engine: 111/111 held-out cases match LibreOffice; incremental recalculation 17.5× faster than a full pass with 0 mismatches. 198 unit and engine tests pass.
 
 Finale plan: the same method on the revealed product: core behaviours written down in the first hours, one renderer, a hostile-input suite written before the features, every bug turned into a test, live deploy from hour 6.
