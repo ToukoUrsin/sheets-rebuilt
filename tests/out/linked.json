@@ -1,0 +1,221 @@
+{
+ "edits": 30,
+ "bars": 1404,
+ "tableCells": 450,
+ "mismatches": 0,
+ "undoRestores": true,
+ "pageErrors": [],
+ "seconds": 50.5,
+ "checks": [
+  {
+   "edit": 1,
+   "cell": "B2",
+   "value": "Panama",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 2,
+   "cell": "C2",
+   "value": "Vietnam",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 3,
+   "cell": "B2",
+   "value": "Belarus",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 4,
+   "cell": "C2",
+   "value": "Tajikistan",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 5,
+   "cell": "B2",
+   "value": "France",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 6,
+   "cell": "C2",
+   "value": "Saint Pierre and Miquelon",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 7,
+   "cell": "B2",
+   "value": "Guatemala",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 8,
+   "cell": "C2",
+   "value": "Atlantis",
+   "bars": 26,
+   "bad": []
+  },
+  {
+   "edit": 9,
+   "cell": "B2",
+   "value": "New Caledonia",
+   "bars": 26,
+   "bad": []
+  },
+  {
+   "edit": 10,
+   "cell": "C2",
+   "value": "United Kingdom",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 11,
+   "cell": "B2",
+   "value": "Iceland",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 12,
+   "cell": "C2",
+   "value": "Jordan",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 13,
+   "cell": "B2",
+   "value": "Suriname",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 14,
+   "cell": "C2",
+   "value": "Eritrea",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 15,
+   "cell": "B2",
+   "value": "Anguilla",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 16,
+   "cell": "C2",
+   "value": "Malawi",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 17,
+   "cell": "B2",
+   "value": "Russia",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 18,
+   "cell": "C2",
+   "value": "Atlantis",
+   "bars": 26,
+   "bad": []
+  },
+  {
+   "edit": 19,
+   "cell": "B2",
+   "value": "Uruguay",
+   "bars": 26,
+   "bad": []
+  },
+  {
+   "edit": 20,
+   "cell": "C2",
+   "value": "Greenland",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 21,
+   "cell": "B2",
+   "value": "Bangladesh",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 22,
+   "cell": "C2",
+   "value": "Mali",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 23,
+   "cell": "B2",
+   "value": "Micronesia (country)",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 24,
+   "cell": "C2",
+   "value": "Saint Helena",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 25,
+   "cell": "B2",
+   "value": "Guinea",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 26,
+   "cell": "C2",
+   "value": "Romania",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 27,
+   "cell": "B2",
+   "value": "Rwanda",
+   "bars": 52,
+   "bad": []
+  },
+  {
+   "edit": 28,
+   "cell": "C2",
+   "value": "Atlantis",
+   "bars": 26,
+   "bad": []
+  },
+  {
+   "edit": 29,
+   "cell": "B2",
+   "value": "Chad",
+   "bars": 26,
+   "bad": []
+  },
+  {
+   "edit": 30,
+   "cell": "C2",
+   "value": "Sri Lanka",
+   "bars": 52,
+   "bad": []
+  }
+ ]
+}

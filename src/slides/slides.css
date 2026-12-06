@@ -40,7 +40,7 @@
 .ghost-btn:hover { background: var(--s-tool); }
 .present-btn { background: #fde7d9; border-color: #fde7d9; color: #7a2a06; font-weight: 600; }
 .present-btn:hover { background: #fbd5bd; }
-.s-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 14px; background: #fff4cc; font-size: 13px; }
+.s-banner { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 60; max-width: calc(100vw - 24px); box-sizing: border-box; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 14px; background: #fff4cc; font-size: 13px; } /* floats over the editor: no layout shift */
 .s-banner.warn { background: #fde8e8; color: #8a1c1c; }
 .s-banner button { border: 1px solid #c9ced6; background: #fff; border-radius: 4px; padding: 3px 10px; cursor: pointer; }
 
@@ -87,6 +87,9 @@
 .sguide.v { top: 0; height: 540px; width: 1px; }
 .sguide.h { left: 0; width: 960px; height: 1px; }
 .marquee { position: absolute; border: 1px solid #1f6feb; background: rgba(31,111,235,.08); }
+.drawbox { position: absolute; border: 1px dashed #1f6feb; background: rgba(31,111,235,.06); }
+.workspace.drawing, .workspace.drawing * { cursor: crosshair !important; }
+.fatal-label { margin-top: 24px; font-size: 12px; color: #59636e; }
 .editbox { position: absolute; outline: 1px dashed #1f6feb; outline-offset: 0; }
 .textsel { position: absolute; background: rgba(31,111,235,.28); }
 .caret { position: absolute; background: #1f2328; animation: blink 1.06s steps(1) infinite; }
@@ -112,7 +115,7 @@
 .slide .tx.v-top { justify-content: flex-start; }
 .slide .tx.v-middle { justify-content: center; }
 .slide .tx.v-bottom { justify-content: flex-end; }
-.slide .tx p { margin: 0; min-height: 1.25em; }
+.slide .tx p { margin: 0; min-height: 1.25em; flex-shrink: 0; } /* a paragraph keeps its full height, so autofit can measure it */
 .slide .tx .b { font-weight: 700; }
 .slide .tx .i { font-style: italic; }
 .slide .tx .u { text-decoration: underline; }

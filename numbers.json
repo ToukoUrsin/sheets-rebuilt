@@ -54,9 +54,9 @@
   },
   "slides": {
     "suite": {
-      "cases": 22,
-      "passed": 64,
-      "total": 64,
+      "cases": 26,
+      "passed": 76,
+      "total": 76,
       "engines": [
         "Chromium 156",
         "WebKit 27",
@@ -64,10 +64,10 @@
       ]
     },
     "pdf": {
-      "words": 1869,
-      "within1px": 1852,
+      "words": 2007,
+      "within1px": 1990,
       "unmatched": 2,
-      "maxOff": 5.962
+      "maxOff": 5.212
     },
     "linked": {
       "edits": 30,

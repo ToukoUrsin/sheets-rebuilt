@@ -96,12 +96,16 @@ export function dossierDeck(): Deck {
   const B1 = '#1f2328', B2 = '#3d5a80', B3 = '#7a8796';
   add([
     ...head('1 · Component hierarchy', 'One store, one renderer, thin views'),
+    // connectors (thin rectangles): SlidesApp to its views, the views that draw through SlideView, SlideView to its parts
+    ...[[479, 148, 2, 16], [112, 164, 724, 2], ...[112, 240, 355, 470, 582, 694, 835].map((x) => [x - 1, 164, 2, 16]),
+      ...[355, 470, 582, 694, 835].map((x) => [x - 1, 216, 2, 12]), [354, 227, 482, 2], [479, 228, 2, 16],
+      [479, 284, 2, 8], [440, 291, 397, 2], ...[440, 572, 704, 836].map((x) => [x - 1, 292, 2, 8])].map(([x, y, w, h]) => shape('rect', x, y, w, h, '#9aa4b0')),
     box(380, 108, 200, 40, 'SlidesApp', B1),
     box(46, 180, 132, 36, 'Title bar + menus', B2), box(190, 180, 100, 36, 'Toolbar', B2), box(302, 180, 106, 36, 'Filmstrip', B2), box(420, 180, 100, 36, 'Stage', B2), box(532, 180, 100, 36, 'Present', B2), box(644, 180, 100, 36, 'Explode', B2), box(756, 180, 158, 36, 'Print pages (PDF)', B2),
     box(380, 244, 200, 40, 'SlideView: the one renderer', ACC),
     box(380, 300, 120, 34, 'ElView', B3), box(512, 300, 120, 34, 'TextBody', B3), box(644, 300, 120, 34, 'Chart (SVG)', B3), box(776, 300, 120, 34, 'Table', B3),
     box(46, 244, 300, 40, 'Stage overlay: handles, guides, caret', B3),
-    box(46, 300, 300, 34, 'Hidden textarea: keys, IME, paste', B3),
+    box(46, 300, 300, 34, 'Stage textarea (hidden): keys, IME, paste', B3),
     ...card(46, 384, 420, 108, P('**DeckStore** (src/slides/store.ts)', 'Holds the deck, selection, text caret and undo stack. Views subscribe with useSyncExternalStore; every command is one method.'), { size: 13 }),
     ...card(494, 384, 420, 108, P('**Shared with Sheets**', 'Workbook (parser, dependency graph, ' + n.functions + ' functions) and number formats. linked.ts reads the spreadsheet through them.'), { size: 13 }),
     text(596, 240, 320, 50, P('Filmstrip, Present, Explode and Print all draw through SlideView, so the PDF is what the editor shows.'), { size: 12, color: MUTED }),
@@ -122,9 +126,17 @@ export function dossierDeck(): Deck {
   // 6 state machine and persistence
   add([
     ...head('3 · State machine and persistence', 'Every gesture is a state; every change is one undo step'),
-    box(46, 120, 110, 40, 'Idle', B3), box(206, 120, 120, 40, 'Selected', B2), box(376, 104, 120, 32, 'Moving', B3), box(376, 144, 120, 32, 'Resizing', B3), box(46, 190, 110, 34, 'Marquee', B3),
-    box(206, 210, 120, 40, 'Editing text', ACC), box(376, 210, 120, 40, 'Composing (IME)', '#9a3412'), box(206, 290, 120, 36, 'Presenting', B1), box(376, 290, 120, 36, 'Exploded', B1),
-    text(46, 344, 470, 150, P('Click selects; drag moves or resizes; a second click or Enter starts editing; Esc steps back one state. During IME composition the unconfirmed text is shown underlined and nothing is written to the deck until the IME commits.'), { size: 13, color: '#3d444d' }),
+    // the transition table: each state, then its events and where they lead
+    ...([
+      ['Idle', B3, 'click an object → Selected · drag on the empty slide → Marquee'],
+      ['Selected', B2, 'drag → Moving · handle → Resizing · second click, Enter or typing → Editing text · Esc → Idle'],
+      ['Moving, Resizing', B3, 'release → Selected, one undo step (Alt turns snapping off)'],
+      ['Marquee', B3, 'release → Selected: every object it touches'],
+      ['Editing text', ACC, 'IME starts → Composing · Esc → Selected (an empty new box is removed with its undo step)'],
+      ['Composing (IME)', '#9a3412', 'IME commits → Editing text; only then is the text written to the deck'],
+      ['Drawing', B3, 'Rectangle or Ellipse armed · drag or click → the new shape, Selected · Esc → Idle'],
+      ['Present, Explode', B1, 'from Idle or Selected: Ctrl+Enter or X · Esc → back to the slide you were on'],
+    ] as [string, string, string][]).flatMap(([st, c, tr], i) => [box(46, 108 + i * 48, 136, 34, st, c), text(190, 104 + i * 48, 340, 49, P(tr), { size: 13, color: '#3d444d' })]),
     ...card(540, 104, 374, 392, P(
       '**Persistence**',
       '**Document:** plain JSON (slides → elements → paragraphs → runs).',
@@ -132,6 +144,7 @@ export function dossierDeck(): Deck {
       '**Saving:** IndexedDB, 400 ms after the last change and on page hide.',
       '**Original vs copy:** the dossier is read-only; the first edit forks it to /d/<id> and says so.',
       '**Two tabs:** when another tab saves the same deck, an idle tab loads the newer version; a tab with unsaved changes pauses saving and asks which version to keep.',
+      '**Loading and offline:** the page shell paints at once, then the deck opens from IndexedDB; after that nothing needs the network, as there is no server.',
     ), { size: 13 }),
   ]);
 
@@ -148,7 +161,7 @@ export function dossierDeck(): Deck {
     ), { size: 14, color: '#3d444d' }),
     ...card(510, 104, 404, 300, P(
       '**The hostile-edit suite** (Playwright)',
-      'IME composition (Japanese, and the real Chrome IME), rich HTML paste with a script tag, a 10,000-character paste, emoji ZWJ sequences, Arabic and Hebrew, delete across bold and italic runs, select all then type, undo across slides, word jumps, reload.',
+      'IME composition (Japanese, and the real Chrome IME), rich HTML paste with a script tag, a 10,000-character paste, emoji ZWJ sequences, Arabic and Hebrew, delete across bold and italic runs, select all then type, undo across slides, word jumps, wrapped paragraphs, drawing a shape, Back, reload.',
       '',
       '**' + suite + '.**',
     ), { size: 14 }),
@@ -174,10 +187,11 @@ export function dossierDeck(): Deck {
     ), { size: 13 }),
     ...card(420, 104, 494, 392, P(
       '**Edge cases handled**',
-      'An empty new text box disappears when you leave it, with its undo step; a box grows to fit while you type or paste.',
+      'An empty new text box disappears when you leave it, with its undo step; a box grows to fit while you type or paste, and a paste onto the slide makes a box sized to its text.',
       'A box holds up to 100,000 characters; past that you get a message, not a frozen tab.',
       'Emoji like 👩‍👩‍👧 and flags move and delete as one character.',
-      'Right-to-left paragraphs get their direction from their own text.',
+      'Right-to-left paragraphs take their direction and alignment from their own text.',
+      'Back after your first edit returns to the original; your copy stays saved.',
       'If the linked sheet is renamed or deleted, the chart keeps its last values and says the link is broken.',
       'Storage full or blocked: a red banner says the change is not saved; the tab keeps it.',
       'A copy opened in another browser explains that copies live in the browser that made them.',

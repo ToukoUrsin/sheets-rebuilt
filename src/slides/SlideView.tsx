@@ -71,7 +71,7 @@ export function Chart({ snap, w, h, title }: { snap: ChartSnap; w: number; h: nu
       {snap.series.map((s, i) => (
         <g key={i} transform={'translate(' + (left + i * Math.min(170, pw / k)) + ',' + (top + 4) + ')'}>
           <rect width={10} height={10} y={1} rx={2} fill={SERIES[i % SERIES.length]} />
-          <text x={15} y={10} className="cl">{s.name}</text>
+          <text x={15} y={10} className="cl">{s.name}{s.values.every((v) => v === null) ? ' (no data)' : ''}</text>
         </g>
       ))}
       {ticks.map((t, i) => (
@@ -112,7 +112,7 @@ export function ElView({ e, compose, links }: { e: El; compose?: { at: number; t
   if (e.type === 'chart' && e.chart) return <div className="el chart-el" data-id={e.id} style={{ ...box, background: e.fill }}><Chart snap={e.chart} w={e.w} h={e.h} title={title} /></div>;
   if (e.type === 'table' && e.table) return <div className="el table-el" data-id={e.id} style={{ ...box, background: e.fill, color: e.color }}><Table snap={e.table} size={e.size} /></div>;
   const tx = (
-    <div className={'tx v-' + e.valign} style={{ fontSize: e.size, color: e.color, textAlign: e.align }}>
+    <div className={'tx v-' + e.valign} style={{ fontSize: e.size, color: e.color, textAlign: e.align === 'left' ? 'start' : e.align }}>
       <TextBody paras={paras} />
     </div>
   );

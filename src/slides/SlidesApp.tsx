@@ -74,8 +74,8 @@ function Toolbar({ s }: { s: DeckStore }) {
       {T({ t: 'Redo (' + MOD + 'Y)', icon: <Redo2 size={17} />, run: () => s.redo(), off: !s.canRedo() })}
       <span className="tsep" />
       {T({ t: 'Text box', icon: <Type size={17} />, run: () => s.addText() })}
-      {T({ t: 'Rectangle', icon: <Square size={17} />, run: () => s.addShape('rect') })}
-      {T({ t: 'Ellipse', icon: <Circle size={17} />, run: () => s.addShape('ellipse') })}
+      {T({ t: 'Rectangle (drag on the slide)', icon: <Square size={17} />, run: () => { s.drawTool = s.drawTool === 'rect' ? null : 'rect'; s.emit(); }, pressed: s.drawTool === 'rect' })}
+      {T({ t: 'Ellipse (drag on the slide)', icon: <Circle size={17} />, run: () => { s.drawTool = s.drawTool === 'ellipse' ? null : 'ellipse'; s.emit(); }, pressed: s.drawTool === 'ellipse' })}
       {T({ t: 'Chart from Sheets', icon: <BarChart3 size={17} />, run: () => { s.dialog = 'link'; s.emit(); } })}
       <span className="tsep" />
       {T({ t: 'Bold (' + MOD + 'B)', icon: <Bold size={17} />, run: () => s.toggle(B, 'Bold'), off: !textish, pressed: on(B) })}
@@ -343,8 +343,9 @@ export function SlidesApp() {
       else if (mod && key === 'ArrowDown') s.order(e.shiftKey ? 'back' : -1);
       else if (key.startsWith('Arrow') && s.sel.size && !mod) s.nudge(key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0, key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0);
       else if ((key === 'Delete' || key === 'Backspace') && s.sel.size) s.remove();
+      else if (key === 'Enter' && s.drawTool) { const dt = s.drawTool; s.drawTool = null; s.addShape(dt); }
       else if (key === 'Enter' && s.sel.size === 1 && s.selected[0].type !== 'chart' && s.selected[0].type !== 'table') s.startEdit([...s.sel][0]);
-      else if (key === 'Escape') { s.select([]); setMenu(null); }
+      else if (key === 'Escape') { if (s.drawTool) { s.drawTool = null; s.emit(); } else s.select([]); setMenu(null); }
       else if (key === 'Tab' && s.sel.size && (t === document.body || !!t.closest('.stage'))) { const a = s.slide.els; if (!a.length) return; const i = s.sel.size === 1 ? a.findIndex((x) => s.sel.has(x.id)) : -1; s.select([a[(i + (e.shiftKey ? -1 : 1) + a.length + (i < 0 && e.shiftKey ? 1 : 0)) % a.length].id]); }
       else if (key === 'PageDown') s.go(s.cur + 1);
       else if (key === 'PageUp') s.go(s.cur - 1);
@@ -374,13 +375,22 @@ export function SlidesApp() {
         s.say('A text box holds up to 100,000 characters; that paste has ' + t.length.toLocaleString('en-US') + '.');
       } else if (t.trim()) {
         const f = plainFlat(t, 0);
-        const e2 = text(120, 120, 720, 300, [], { size: 18 });
+        const e2 = text(120, 120, 720, 48, [], { size: 18 });
         e2.paras = (f.s.split('\n').map((l) => [{ t: l }]));
         s.add(e2);
+        // the new box grows to fit the pasted text, up to the bottom of the slide
+        requestAnimationFrame(() => {
+          const tx = document.querySelector<HTMLElement>('.stage .slide [data-id="' + e2.id + '"] .tx'); if (!tx) return;
+          let need = 16; for (const c of Array.from(tx.children)) need += (c as HTMLElement).offsetHeight;
+          s.fitHeight(e2.id, Math.ceil(need));
+        });
       }
     };
+    // Back and Forward between the original and a copy: save, then open what the address now names
+    const pop = () => { void s.flush().finally(() => location.reload()); };
+    addEventListener('popstate', pop);
     addEventListener('keydown', k); document.addEventListener('copy', copy); document.addEventListener('cut', copy); document.addEventListener('paste', paste);
-    return () => { removeEventListener('keydown', k); document.removeEventListener('copy', copy); document.removeEventListener('cut', copy); document.removeEventListener('paste', paste); };
+    return () => { removeEventListener('popstate', pop); removeEventListener('keydown', k); document.removeEventListener('copy', copy); document.removeEventListener('cut', copy); document.removeEventListener('paste', paste); };
   }, [s]);
 
   if (s.mode === 'loading') return null;
@@ -389,6 +399,7 @@ export function SlidesApp() {
       <h1>This presentation is not in this browser</h1>
       <p>Copies are saved only in the browser that made them (IndexedDB). Open the original dossier, or make a new copy from it.</p>
       <a className="primary" href="/">Open the dossier</a>
+      <p className="fatal-label">Clone Hackathon build · not affiliated with Google</p>
     </div>
   );
 
@@ -411,8 +422,8 @@ export function SlidesApp() {
     ]],
     ['Insert', [
       { label: 'Text box', run: () => s.addText() },
-      { label: 'Rectangle', run: () => s.addShape('rect') },
-      { label: 'Ellipse', run: () => s.addShape('ellipse') },
+      { label: 'Rectangle', run: () => { s.drawTool = 'rect'; s.emit(); s.say('Drag on the slide to draw; click or press Enter for the default size.', 3000); } },
+      { label: 'Ellipse', run: () => { s.drawTool = 'ellipse'; s.emit(); s.say('Drag on the slide to draw; click or press Enter for the default size.', 3000); } },
       'sep',
       { label: 'Chart or table from Sheets…', run: () => { s.dialog = 'link'; s.emit(); } },
       { label: 'Update linked objects', run: () => s.updateLinked(), off: !s.staleCount() },
@@ -460,7 +471,7 @@ export function SlidesApp() {
           <span className="s-clone">Clone Hackathon build · not affiliated with Google</span>
           <nav className="s-links"><a href="/sheets">Sheets</a><a href="/bench">Benchmark</a></nav>
           {s.isOriginal && <button type="button" className="ghost-btn" onClick={() => s.makeCopy()}><Copy size={15} /> Make a copy</button>}
-          <button type="button" className="ghost-btn" onClick={exportPdf} title={'Export PDF (' + MOD + 'P)'}><FileDown size={15} /> <span className="hide-s">Export PDF</span></button>
+          <button type="button" className="ghost-btn" onClick={exportPdf} title={'Export PDF (' + MOD + 'P)'} aria-label="Export PDF"><FileDown size={15} /> <span className="hide-s">Export PDF</span></button>
           <button type="button" className="present-btn" onClick={() => present()}><Play size={15} /> Present <ChevronDown size={0} /></button>
         </div>
       </header>

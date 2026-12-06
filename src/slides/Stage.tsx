@@ -14,6 +14,7 @@ type Drag =
   | { kind: 'move'; p0: { x: number; y: number }; before: string; o: El[]; moved: boolean }
   | { kind: 'resize'; h: string; p0: { x: number; y: number }; before: string; o: El }
   | { kind: 'marquee'; p0: { x: number; y: number }; add: Set<string> }
+  | { kind: 'draw'; t: 'rect' | 'ellipse'; p0: { x: number; y: number }; box: { x: number; y: number; w: number; h: number } | null }
   | { kind: 'text'; id: string; anchor: number };
 
 // ---------- DOM <-> model positions ----------
@@ -93,6 +94,7 @@ export function Stage({ s }: { s: DeckStore }) {
   const [off, setOff] = useState({ x: 24, y: 24 });
   const [guides, setGuides] = useState<Guide[]>([]);
   const [marquee, setMarquee] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const [drawBox, setDrawBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [caret, setCaret] = useState<{ x: number; y: number; h: number } | null>(null);
   const [selRects, setSelRects] = useState<{ x: number; y: number; w: number; h: number }[]>([]);
   const drag = useRef<Drag | null>(null);
@@ -162,6 +164,13 @@ export function Stage({ s }: { s: DeckStore }) {
     const target = ev.target as HTMLElement;
     if (target.closest('.linked-chip, .linked-badge')) return;
     const p = toSlide(ev.clientX, ev.clientY);
+    if (s.drawTool) {
+      // the Rectangle or Ellipse tool is armed: this drag draws the shape, over whatever is under it
+      ws.current!.setPointerCapture(ev.pointerId); ev.preventDefault();
+      if (ed) s.stopEdit();
+      drag.current = { kind: 'draw', t: s.drawTool, p0: p, box: null };
+      return;
+    }
     const h = target.closest<HTMLElement>('.handle');
     const elN = target.closest<HTMLElement>('.slide [data-id]');
     const id = elN?.dataset.id;
@@ -224,6 +233,14 @@ export function Stage({ s }: { s: DeckStore }) {
       if (pos !== null) s.caret(d.anchor, snapChar(s.flat().s, pos));
       return;
     }
+    if (d.kind === 'draw') {
+      const q = toSlide(ev.clientX, ev.clientY);
+      let w = q.x - d.p0.x, h = q.y - d.p0.y;
+      if (ev.shiftKey) { const m = Math.max(Math.abs(w), Math.abs(h)); w = Math.sign(w || 1) * m; h = Math.sign(h || 1) * m; }
+      const bx = { x: Math.min(d.p0.x, d.p0.x + w), y: Math.min(d.p0.y, d.p0.y + h), w: Math.abs(w), h: Math.abs(h) };
+      d.box = bx; setDrawBox(bx);
+      return;
+    }
     const p = toSlide(ev.clientX, ev.clientY), dx = p.x - d.p0.x, dy = p.y - d.p0.y, thr = SNAP / scale, g: Guide[] = [];
     if (d.kind === 'move') {
       if (!d.moved && Math.hypot(dx, dy) * scale < 3) return;
@@ -264,8 +281,14 @@ export function Stage({ s }: { s: DeckStore }) {
 
   const onPointerUp = () => {
     const d = drag.current; drag.current = null;
-    setGuides([]); setMarquee(null);
+    setGuides([]); setMarquee(null); setDrawBox(null);
     if (!d) return;
+    if (d.kind === 'draw') {
+      // a drag draws that box; a click drops the default size centred on the click
+      if (d.box && d.box.w * scale >= 4 && d.box.h * scale >= 4) s.addShapeAt(d.t, d.box.x, d.box.y, Math.max(8, d.box.w), Math.max(8, d.box.h));
+      else { const w = d.t === 'rect' ? 200 : 140, h = 140; s.addShapeAt(d.t, Math.min(W - w, Math.max(0, d.p0.x - w / 2)), Math.min(H - h, Math.max(0, d.p0.y - h / 2)), w, h); }
+      return;
+    }
     if (d.kind === 'move' && d.moved) s.gestureEnd(d.o.length > 1 ? 'Move ' + d.o.length + ' objects' : 'Move', d.before);
     else if (d.kind === 'resize') s.gestureEnd('Resize', d.before);
   };
@@ -404,7 +427,7 @@ export function Stage({ s }: { s: DeckStore }) {
   return (
     <div
       ref={ws}
-      className="workspace"
+      className={'workspace' + (s.drawTool ? ' drawing' : '')}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -422,6 +445,7 @@ export function Stage({ s }: { s: DeckStore }) {
             <div key={k} className="handle" data-h={k} style={{ left: b.x + fx * b.w, top: b.y + fy * b.h, cursor: k + '-resize', transform: 'translate(-50%,-50%) scale(' + 1 / scale + ')' }} />
           ))}
           {guides.map((g, i) => <div key={i} className={'sguide ' + g.dir} style={g.dir === 'v' ? { left: g.at, width: Math.max(1, 1 / scale) } : { top: g.at, height: Math.max(1, 1 / scale) }} />)}
+          {drawBox && <div className="drawbox" style={{ left: drawBox.x, top: drawBox.y, width: drawBox.w, height: drawBox.h, borderRadius: s.drawTool === 'ellipse' ? '50%' : 0 }} />}
           {marquee && <div className="marquee" style={{ left: marquee.x, top: marquee.y, width: marquee.w, height: marquee.h }} />}
         </div>
         {linked.map((e) => {

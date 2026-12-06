@@ -232,7 +232,7 @@ export function SaveBadge({ app }: { app: App }) {
   if (app.save === 'saving' && app.otherTabChanged) return <span className="save bad" title="Another tab saved newer changes. Choose a copy in the banner."><CloudOff size={15} /> Saving paused</span>;
   if (app.save === 'saving') return <span className="save"><Loader2 size={15} className="spin" /> Saving…</span>;
   if (app.save === 'saved') return <span className="save" title="Saved in this browser (IndexedDB). Nothing is sent to a server."><Cloud size={15} /> Saved in this browser</span>;
-  return <span className="save" title="Edits are saved in this browser only."><Cloud size={15} /> Sample data</span>;
+  return <span className="save" title="Real CO2 data from Our World in Data. Edits are saved in this browser only."><Cloud size={15} /> OWID CO2 data</span>;
 }
 
 export function MainMenu({ app }: { app: App }) {

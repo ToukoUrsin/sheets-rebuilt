@@ -27,7 +27,7 @@ Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This f
 **Past shipped work**
 
 1. **Slides, rebuilt and Sheets, rebuilt (this entry)** (live app): https://hk-clone-hackathon-hax-ba.fly.dev  
-   What does this prove? A presentation editor built from scratch without contentEditable: 22 hostile-edit cases pass 64/64 runs in Chromium 156, WebKit 27, Firefox 157; the exported PDF puts 1,852 of 1,869 words within 1 px of the screen; a chart linked to my own spreadsheet engine (111/111 cases match LibreOffice) had 0 wrong values in 1,854.
+   What does this prove? Presentation editor built from scratch, no contentEditable: 26 hostile-edit cases pass 76/76 runs in Chromium, WebKit and Firefox; its PDF export puts 1,990 of 2,007 words within 1 px of the screen; a chart linked to my own spreadsheet engine (111/111 match LibreOffice): 0 wrong of 1,854 values.
 2. **Fearless Forecast** (live app): https://hk-cloud9.fly.dev  
    What does this prove? Predicts the next ban or pick in a League of Legends Fearless series: 54.7% top-5 accuracy against 45.5% for the best simple ranking on 9,032 held-out 2026 actions. I ship a measured product end to end, data to deployed UI.
 3. **SteadyBeat** (live app): https://hk-qnx.fly.dev  
@@ -69,16 +69,17 @@ Edge cases handled (each one tested):
 - IME composition: unconfirmed text shown underlined, nothing written until the IME commits; composition replaces a selection.
 - Rich HTML paste: only paragraphs, bold, italic, underline survive; the HTML is parsed in an inert document, so a script tag or an image onerror never runs.
 - 10,000-character paste in well under a second; over 100,000 characters refused with a message, the text kept, also when pasting onto the slide with no box in edit mode.
-- Emoji ZWJ sequences and flags move and delete as one character; Hebrew and Arabic paragraphs take their own direction.
+- Emoji ZWJ sequences and flags move and delete as one character; Hebrew and Arabic paragraphs take their own direction and alignment.
 - Delete across bold and italic runs keeps the marks on both sides; bold at a collapsed caret applies to what you type next.
-- An empty new text box disappears when you leave it, with its undo step; a box grows to fit what you type or paste.
-- Esc closes the shortcuts dialog and every other dialog.
+- An empty new text box disappears when you leave it, with its undo step; a box grows to fit what you type or paste, and a paste onto the slide makes a box sized to its text.
+- Rectangle and Ellipse draw by dragging on the slide; a click drops the default size, Esc cancels.
+- Back after the first edit returns to the original dossier; the copy stays saved.
+- Esc closes every dialog.
 - Linked sheet renamed or deleted: the chart keeps its last values and says the link is broken.
-- Unknown URL: a static 404 page with the clone label.
 
 Verification, all in the repository:
-1. Hostile-edit suite: 22 cases with real key presses in Playwright, 64/64 runs pass in Chromium 156, WebKit 27, Firefox 157 (the real-IME case runs in Chromium only). Any page or console error fails a case.
-2. PDF fidelity: every word in the exported PDF compared word for word with the editor: 1,852 of 1,869 within 1 px.
+1. Hostile-edit suite: 26 cases with real key presses in Playwright, 76/76 runs pass in Chromium 156, WebKit 27, Firefox 157 (the real-IME case runs in Chromium only). Any page or console error fails a case.
+2. PDF fidelity: every word in the exported PDF compared word for word with the editor: 1,990 of 2,007 within 1 px.
 3. Linked chart and table: 30 random edits typed into the Sheets UI, each chart bar and table cell checked against the raw CO2 file: 0 wrong of 1,854.
 4. Formula engine: 111/111 held-out cases match LibreOffice; incremental recalculation 17.3× faster than a full pass with 0 mismatches. 201 unit and engine tests pass.
 

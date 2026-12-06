@@ -1,0 +1,95 @@
+{
+ "pages": 12,
+ "slides": 12,
+ "words": 2007,
+ "within1px": 1990,
+ "unmatched": 2,
+ "maxDy": 5.212,
+ "off": [
+  {
+   "slide": 1,
+   "word": "A",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": "clean-room",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": "presentation",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": "editor.",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": "This",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": "dossier",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": "was",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": "made",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": "in",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": "it",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": "and",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": "exported",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": ",",
+   "d": null
+  },
+  {
+   "slide": 1,
+   "word": "formula",
+   "d": 1.0
+  },
+  {
+   "slide": 1,
+   "word": "engine.",
+   "d": 1.0
+  },
+  {
+   "slide": 8,
+   "word": "👩‍👩‍👧",
+   "d": 5.21
+  },
+  {
+   "slide": 11,
+   "word": ",",
+   "d": null
+  }
+ ]
+}

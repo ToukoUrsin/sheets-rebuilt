@@ -76,6 +76,16 @@ async def compose(pg, steps, final):
     }""", [steps, final])
     await pg.wait_for_timeout(60)
 
+
+# the drawn frame of a text box and what its paragraphs need: paragraphs must not overlap, and the frame must
+# hold them unless it already reaches the bottom of the slide
+FIT = """(id) => { const s = window.__slides, e = s.el(id);
+    const el = document.querySelector('.stage .slide .el[data-id="' + id + '"]'), ps = [...el.querySelectorAll('.tx > p')].map(p => p.getBoundingClientRect());
+    const st = document.querySelector('.stage .slide').getBoundingClientRect(), k = st.height / 540, fr = el.getBoundingClientRect();
+    let overlap = 0; for (let i = 1; i < ps.length; i++) overlap = Math.max(overlap, ps[i - 1].bottom - ps[i].top);
+    return { h: e.h, y: e.y, overlap: overlap / k, spill: (ps.length ? ps[ps.length - 1].bottom + 8 * k - fr.bottom : 0) / k, atBottom: e.y + e.h >= 539 }; }"""
+def fits(f): return f['overlap'] < 0.5 and (f['spill'] < 1.5 or f['atBottom'])
+
 CASES = []
 def case(fn): CASES.append(fn); return fn
 
@@ -168,13 +178,64 @@ async def box_grows_to_fit_pasted_text(pg, base):
     h0 = await pg.evaluate('window.__slides.el(window.__slides.editing.id).h')
     await paste(pg, '\n'.join('Line %d of a long paste' % i for i in range(14)), None)
     await pg.wait_for_timeout(120)
-    h1, need = await pg.evaluate("""() => { const s = window.__slides, e = s.el(s.editing.id);
-        const tx = document.querySelector('.stage .slide .el[data-id="' + e.id + '"] .tx');
-        let n = 16; for (const c of tx.children) n += c.offsetHeight; return [e.h, n]; }""")
-    assert h1 > h0 and (h1 >= need - 1 or h1 >= 540 - await pg.evaluate('window.__slides.el(window.__slides.editing.id).y') - 1), (h0, h1, need)
+    f = await pg.evaluate(FIT, await pg.evaluate('window.__slides.editing.id'))
+    h1 = f['h']
+    assert h1 > h0 and fits(f), (h0, f)
     await pg.keyboard.press(MOD + '+z')
     await pg.wait_for_timeout(60)
     return 'grew %d -> %d px' % (h0, h1)
+
+@case
+async def wrapped_paragraph_then_enter_does_not_overlap(pg, base):
+    # a paragraph that wraps, then Enter and more typing: the next paragraph starts below the wrapped lines
+    await fresh(pg, base); await edit_box(pg, 1)
+    await pg.keyboard.type('This subtitle is long enough to wrap onto a second and a third line inside its box. ' * 2)
+    await pg.keyboard.press('Enter')
+    await pg.keyboard.type('Second paragraph')
+    await pg.wait_for_timeout(120)
+    f = await pg.evaluate(FIT, await pg.evaluate('window.__slides.editing.id'))
+    assert fits(f), f
+    return 'box %d px, overlap %.1f px' % (f['h'], f['overlap'])
+
+@case
+async def paste_onto_slide_makes_a_box_that_fits(pg, base):
+    # nothing in edit mode: pasted text becomes a new text box sized to the text
+    await fresh(pg, base)
+    await pg.evaluate('window.__slides.select([])')
+    await paste(pg, ' '.join('Pasted sentence number %d goes here.' % i for i in range(30)), None)
+    await pg.wait_for_timeout(250)
+    e = await pg.evaluate("(() => { const a = window.__slides.slide.els; return a[a.length - 1]; })()")
+    assert e['type'] == 'text', e['type']
+    f = await pg.evaluate(FIT, e['id'])
+    assert fits(f) and f['h'] > 48, f
+    return 'new box %d px tall' % f['h']
+
+@case
+async def draw_rectangle_by_drag(pg, base):
+    await fresh(pg, base)
+    n0 = await pg.evaluate('window.__slides.slide.els.length')
+    await pg.locator('button[aria-label^="Rectangle"]').click()
+    st = await pg.locator('.stage .slide').bounding_box(); k = st['width'] / 960
+    at = lambda x, y: (st['x'] + x * k, st['y'] + y * k)
+    await pg.mouse.move(*at(100, 360)); await pg.mouse.down()
+    for i in range(1, 11): await pg.mouse.move(*at(100 + 20 * i, 360 + 12 * i))
+    await pg.mouse.up(); await pg.wait_for_timeout(80)
+    e = await pg.evaluate("(() => { const a = window.__slides.slide.els; return a[a.length - 1]; })()")
+    assert await pg.evaluate('window.__slides.slide.els.length') == n0 + 1
+    assert e['type'] == 'rect' and abs(e['x'] - 100) <= 2 and abs(e['y'] - 360) <= 2 and abs(e['w'] - 200) <= 3 and abs(e['h'] - 120) <= 3, e
+    assert await pg.evaluate('window.__slides.drawTool') is None, 'tool still armed'
+    return 'drew %dx%d at %d,%d' % (e['w'], e['h'], e['x'], e['y'])
+
+@case
+async def back_after_first_edit_returns_to_original(pg, base):
+    await pg.goto(base + '/', wait_until='load')
+    await pg.wait_for_function('window.__slides && window.__slides.mode === "ready"')
+    await edit_box(pg, 2, select_all=False)
+    await pg.keyboard.press('End'); await pg.keyboard.type(' x')
+    await pg.wait_for_function('location.pathname.startsWith("/d/")')
+    await pg.keyboard.press('Escape'); await pg.wait_for_timeout(500)
+    await pg.go_back()
+    await pg.wait_for_function('location.pathname === "/" && window.__slides && window.__slides.mode === "ready" && window.__slides.isOriginal', timeout=10000)
 
 @case
 async def esc_closes_shortcuts_dialog(pg, base):

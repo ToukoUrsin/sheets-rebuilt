@@ -1,0 +1,191 @@
+{
+ "engine": "firefox",
+ "version": "157.0",
+ "passed": 25,
+ "total": 25,
+ "skipped": 1,
+ "results": [
+  {
+   "case": "select_all_then_type",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1492
+  },
+  {
+   "case": "ime_composition_events",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1252
+  },
+  {
+   "case": "ime_composition_replaces_selection",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1303
+  },
+  {
+   "case": "ime_real_cdp",
+   "ok": false,
+   "skip": true,
+   "note": "skip: CDP IME exists only in Chromium",
+   "ms": 0
+  },
+  {
+   "case": "rich_html_paste_is_sanitised",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1375
+  },
+  {
+   "case": "paste_10000_chars",
+   "ok": true,
+   "skip": false,
+   "note": "pasted in 240 ms",
+   "ms": 1349
+  },
+  {
+   "case": "paste_over_limit_is_refused",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1248
+  },
+  {
+   "case": "paste_over_limit_without_editing",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1179
+  },
+  {
+   "case": "box_grows_to_fit_pasted_text",
+   "ok": true,
+   "skip": false,
+   "note": "grew 50 -> 250 px",
+   "ms": 1411
+  },
+  {
+   "case": "wrapped_paragraph_then_enter_does_not_overlap",
+   "ok": true,
+   "skip": false,
+   "note": "box 127 px, overlap 0.0 px",
+   "ms": 1959
+  },
+  {
+   "case": "paste_onto_slide_makes_a_box_that_fits",
+   "ok": true,
+   "skip": false,
+   "note": "new box 354 px tall",
+   "ms": 1294
+  },
+  {
+   "case": "draw_rectangle_by_drag",
+   "ok": true,
+   "skip": false,
+   "note": "drew 200x120 at 100,360",
+   "ms": 1315
+  },
+  {
+   "case": "back_after_first_edit_returns_to_original",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 2586
+  },
+  {
+   "case": "esc_closes_shortcuts_dialog",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1099
+  },
+  {
+   "case": "emoji_zwj_moves_as_one",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1196
+  },
+  {
+   "case": "rtl_text",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1143
+  },
+  {
+   "case": "delete_across_runs",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1185
+  },
+  {
+   "case": "bold_with_caret_then_type",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1123
+  },
+  {
+   "case": "enter_and_backspace_join",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1168
+  },
+  {
+   "case": "arrow_up_down_between_lines",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 950
+  },
+  {
+   "case": "word_jump_and_word_delete",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1278
+  },
+  {
+   "case": "undo_across_slides",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1402
+  },
+  {
+   "case": "copy_keeps_marks",
+   "ok": true,
+   "skip": false,
+   "note": "real clipboard",
+   "ms": 1263
+  },
+  {
+   "case": "empty_new_text_box_disappears",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1077
+  },
+  {
+   "case": "click_places_caret_and_drag_selects",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 1431
+  },
+  {
+   "case": "persists_after_reload",
+   "ok": true,
+   "skip": false,
+   "note": "",
+   "ms": 2262
+  }
+ ]
+}
