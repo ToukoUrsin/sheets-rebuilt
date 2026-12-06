@@ -220,8 +220,8 @@ export default function Dossier() {
           <h3>From 1440 px to 390 px</h3>
           <p>One layout, two rules. Above 720 px everything sits in one row per band. At 720 px and below: the toolbar scrolls sideways instead of wrapping, the top links fold into the menu, the status bar moves under the tabs, and the clone label wraps instead of being cut. Touch gets its own grammar: tap selects, tap again edits, native momentum scroll, and a 14 px fill handle on coarse pointers.</p>
           <div className="shots">
-            <figure><img src="/dossier/desktop.png" alt="The clone at 1440 px wide" loading="lazy" /><figcaption>1440 px</figcaption></figure>
-            <figure className="phone"><img src="/dossier/phone.png" alt="The clone at 390 px wide" loading="lazy" /><figcaption>390 px</figcaption></figure>
+            <figure><img src="/shots/desktop.png" alt="The clone at 1440 px wide" loading="lazy" /><figcaption>1440 px</figcaption></figure>
+            <figure className="phone"><img src="/shots/phone.png" alt="The clone at 390 px wide" loading="lazy" /><figcaption>390 px</figcaption></figure>
           </div>
         </section>
 
