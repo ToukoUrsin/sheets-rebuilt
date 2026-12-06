@@ -38,7 +38,7 @@ export function literal(raw: Raw): Scalar {
   return raw;
 }
 
-export const isFormula = (raw: Raw | null | undefined): raw is string => typeof raw === 'string' && raw.length > 1 && raw[0] === '=';
+export const isFormula = (raw: Raw | null | undefined): raw is string => typeof raw === 'string' && raw.length > 0 && raw[0] === '=';
 
 export class Workbook {
   sheets: SheetData[] = [];

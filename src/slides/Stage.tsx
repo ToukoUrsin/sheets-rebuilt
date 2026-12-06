@@ -121,6 +121,17 @@ export function Stage({ s }: { s: DeckStore }) {
   const toSlide = (cx: number, cy: number) => { const r = slideRect(); return { x: (cx - r.left) / scale, y: (cy - r.top) / scale }; };
   const total = () => s.flat().s.length;
 
+  // a text box grows to fit its text while you type or paste, up to the bottom of the slide
+  const fitFor = useRef<{ id: string; paras: unknown } | null>(null);
+  useLayoutEffect(() => {
+    if (!ed) { fitFor.current = null; return; }
+    const tx = txOf(ed.id), e = s.el(ed.id); if (!tx || !e || e.type !== 'text') return;
+    const prev = fitFor.current; fitFor.current = { id: ed.id, paras: e.paras };
+    if (!prev || prev.id !== ed.id || prev.paras === e.paras) return; // only after the text itself changed
+    let need = 16; for (const c of Array.from(tx.children)) need += (c as HTMLElement).offsetHeight;
+    if (need > e.h + 1 && e.y + e.h < H) s.fitHeight(ed.id, Math.ceil(need));
+  });
+
   // caret, selection highlight and the textarea mirror follow the model after every render
   useLayoutEffect(() => {
     if (!ed) { if (caret) setCaret(null); if (selRects.length) setSelRects([]); return; }
@@ -149,7 +160,7 @@ export function Stage({ s }: { s: DeckStore }) {
   const onPointerDown = (ev: React.PointerEvent) => {
     if (ev.button !== 0) return;
     const target = ev.target as HTMLElement;
-    if (target.closest('.linked-chip')) return;
+    if (target.closest('.linked-chip, .linked-badge')) return;
     const p = toSlide(ev.clientX, ev.clientY);
     const h = target.closest<HTMLElement>('.handle');
     const elN = target.closest<HTMLElement>('.slide [data-id]');
@@ -185,12 +196,14 @@ export function Stage({ s }: { s: DeckStore }) {
         // second click on a box: start typing where the pointer is (focus inside the gesture, for phones)
         ta.current!.focus({ preventScroll: true });
         s.startEdit(id, 0);
-        requestAnimationFrame(() => {
-          const tx = txOf(id); if (!tx || !s.editing) return;
+        // the caret goes where the pointer is, at once, so a key pressed right after (Ctrl+A, typing) is not undone by a late update
+        const place = () => {
+          const tx = txOf(id); if (!tx || !s.editing) return false;
           const pos = hit(tx, ev.clientX, ev.clientY, total());
           const q = pos === null ? total() : snapChar(s.flat().s, pos);
-          s.caret(q, q);
-        });
+          s.caret(q, q); return true;
+        };
+        if (!place()) requestAnimationFrame(() => { if (s.editing && s.editing.a === 0 && s.editing.f === 0) place(); });
         drag.current = null;
         return;
       }
@@ -415,8 +428,13 @@ export function Stage({ s }: { s: DeckStore }) {
           const v = s.live.get(e.id);
           const stale = v && v.ok && v.stale, err = v && !v.ok;
           if (!stale && !err && !s.sel.has(e.id)) return null;
+          if (!s.sel.has(e.id)) return (
+            <button type="button" key={e.id} className={'linked-badge' + (err ? ' err' : '')} title={err ? 'Link broken: ' + (v as { error: string }).error : 'The sheet changed. Click to update.'} aria-label={err ? 'Link broken' : 'The sheet changed: update this object'}
+              style={{ left: e.x + e.w, top: e.y, transform: 'translate(-50%, -50%) scale(' + Math.min(2.2, 1 / scale) + ')' }}
+              onMouseDown={(ev) => ev.stopPropagation()} onClick={() => (err ? s.select([e.id]) : s.updateLinked([e.id]))}>{err ? '!' : '↻'}</button>
+          );
           return (
-            <div key={e.id} className={'linked-chip' + (stale ? ' stale' : '') + (err ? ' err' : '')} style={{ left: e.x + e.w - 6, top: e.y, transform: 'translate(-100%, -50%) scale(' + Math.min(2.2, 1 / scale) + ')' }}>
+            <div key={e.id} className={'linked-chip' + (stale ? ' stale' : '') + (err ? ' err' : '')} style={{ left: e.x + e.w, top: e.y - 6, transform: 'translate(-100%, -100%) scale(' + Math.min(2.2, 1 / scale) + ')' }}>
               <span>{err ? 'Link broken: ' + (v as { error: string }).error : stale ? 'The sheet changed' : 'Linked to ' + e.link!.sheet + '!' + e.link!.range}</span>
               {stale && <button type="button" onClick={() => s.updateLinked([e.id])}>Update</button>}
               <a href={'/sheets#' + encodeURIComponent(e.link!.sheet) + '!' + e.link!.range} target="_blank" rel="noopener">Open sheet</a>

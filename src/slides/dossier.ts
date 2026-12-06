@@ -116,7 +116,7 @@ export function dossierDeck(): Deck {
     ...card(340, 168, 280, 196, P('**Space and depth**', '4 px grid; toolbar is one 40 px pill; 8 px card radius.', 'Depth: slide sits on a 1+4 px shadow; menus and dialogs on 2+8 px and 12+40 px.'), { size: 13 }),
     ...card(634, 168, 280, 196, P('**Hand-written CSS**', 'No UI kit, no template, no copied styles. Colours, spacing and type are my own neutral set.'), { size: 13 }),
     text(46, 378, 868, 26, P('**1440 → 900 → 390 px**'), { size: 15 }),
-    text(46, 404, 868, 96, P('**Wide:** filmstrip left, slide fitted to the space.  **Under 900:** secondary links fold away; the clone label moves under the title bar.  **Under 700:** the filmstrip moves under the slide and scrolls sideways; the toolbar and menus scroll instead of wrapping; double-tap edits text with the phone keyboard (the same hidden textarea).'), { size: 14, color: '#3d444d' }),
+    text(46, 404, 868, 96, P('**Wide:** filmstrip left, slide fitted to the space.  **Under 900:** secondary links fold away; the clone label moves under the title bar.  **Under 700:** the slide comes first at full width and the filmstrip becomes a grid of thumbnails under it; the toolbar and menus scroll instead of wrapping; double-tap edits text with the phone keyboard (the same hidden textarea).'), { size: 14, color: '#3d444d' }),
   ]);
 
   // 6 state machine and persistence
@@ -131,12 +131,12 @@ export function dossierDeck(): Deck {
       '**Undo:** snapshots, up to 300 steps; typing merges word by word; undo returns to the slide and caret where the change was made.',
       '**Saving:** IndexedDB, 400 ms after the last change and on page hide.',
       '**Original vs copy:** the dossier is read-only; the first edit forks it to /d/<id> and says so.',
-      '**Two tabs:** if another tab saves the same deck, this tab pauses saving and asks which version to keep.',
+      '**Two tabs:** when another tab saves the same deck, an idle tab loads the newer version; a tab with unsaved changes pauses saving and asks which version to keep.',
     ), { size: 13 }),
   ]);
 
   // 7 text
-  const suite = sl?.suite ? sl.suite.cases + ' cases, ' + sl.suite.passed + '/' + sl.suite.total + ' runs pass in ' + sl.suite.engines.join(', ') : 'Hostile-edit suite: see numbers.json';
+  const suite = sl?.suite ? sl.suite.cases + ' cases, ' + sl.suite.passed + '/' + sl.suite.total + ' runs pass in ' + sl.suite.engines.join(', ') + ' (the real-IME case runs in Chromium only)' : 'Hostile-edit suite: see numbers.json';
   add([
     ...head('3 · The hard part', 'Text you can mistype into'),
     text(46, 104, 440, 300, P(
@@ -166,13 +166,15 @@ export function dossierDeck(): Deck {
       'Ctrl+D duplicate · Del delete · Tab next object',
       'Arrows nudge 8 px, Shift+arrows 1 px',
       'Ctrl+↑/↓ forward/backward · Ctrl+M new slide',
-      'Ctrl+Enter present · X explode · Ctrl+P export',
+      'Ctrl+Enter present · Ctrl+P export',
+      'X explode into layers (typing on a selected text box edits it)',
       '',
+      '**Focus:** a 2 px #1f6feb ring on every control; Tab walks the menus and toolbar, and cycles objects once one is selected.',
       '**Motion:** caret blinks at 1.06 s; layers explode in 0.8 s; all of it stops under prefers-reduced-motion.',
     ), { size: 13 }),
     ...card(420, 104, 494, 392, P(
       '**Edge cases handled**',
-      'An empty new text box disappears when you leave it, with its undo step.',
+      'An empty new text box disappears when you leave it, with its undo step; a box grows to fit while you type or paste.',
       'A box holds up to 100,000 characters; past that you get a message, not a frozen tab.',
       'Emoji like 👩‍👩‍👧 and flags move and delete as one character.',
       'Right-to-left paragraphs get their direction from their own text.',
@@ -180,6 +182,7 @@ export function dossierDeck(): Deck {
       'Storage full or blocked: a red banner says the change is not saved; the tab keeps it.',
       'A copy opened in another browser explains that copies live in the browser that made them.',
       'Unknown URL: a static 404 page with the clone label.',
+      'Console: every browser suite fails a case on any page error or console error.',
     ), { size: 13 }),
   ]);
 
@@ -218,8 +221,8 @@ export function dossierDeck(): Deck {
     ...big(46, 104, 280, 182, n.oracle.matched + '/' + n.oracle.cases, 'formula cases match LibreOffice. A separate agent wrote them without seeing the engine.'),
     ...big(340, 104, 280, 182, fx(n.speedup.median) + '× faster', 'an edit recalculates ' + n.incremental.medianCells + ' of ' + k(n.full.cells) + ' formulas in ' + fx(n.incremental.medianMs) + ' ms, against ' + Math.round(n.full.medianMs) + ' ms for all (median of ' + n.edits + ' edits).'),
     ...big(634, 104, 280, 182, k(n.tests.passed) + ' tests', 'pass in the repository: text model, links, formula engine, oracle and app.'),
-    ...(sl?.suite ? big(46, 300, 280, 196, sl.suite.passed + '/' + sl.suite.total, 'hostile-edit runs pass: ' + sl.suite.cases + ' cases in ' + sl.suite.engines.join(', ') + ', driven by Playwright.') : big(46, 300, 280, 196, '—', 'Hostile-edit suite: see numbers.json')),
-    ...(sl?.pdf ? big(340, 300, 280, 196, k(sl.pdf.within1px) + '/' + k(sl.pdf.words), 'words in this PDF sit within 1 px of where the editor draws them. ' + (sl.pdf.words - sl.pdf.within1px) + ' do not: ' + sl.pdf.unmatched + ' read differently by pdftotext, the rest at most ' + fx(sl.pdf.maxOff, 1) + ' px off (a colour emoji).') : big(340, 300, 280, 196, '—', 'PDF fidelity: see numbers.json')),
+    ...(sl?.suite ? big(46, 300, 280, 196, sl.suite.passed + '/' + sl.suite.total, 'hostile-edit runs pass: ' + sl.suite.cases + ' cases in each of ' + sl.suite.engines.join(', ') + ' (real IME: Chromium only), driven by Playwright.') : big(46, 300, 280, 196, '—', 'Hostile-edit suite: see numbers.json')),
+    ...(sl?.pdf ? big(340, 300, 280, 196, k(sl.pdf.within1px) + '/' + k(sl.pdf.words), 'words in this PDF sit within 1 px of where the editor draws them. ' + (sl.pdf.words - sl.pdf.within1px) + ' do not: ' + sl.pdf.unmatched + ' read differently by pdftotext, the rest are off by at most ' + fx(sl.pdf.maxOff, 1) + ' px (the worst is a colour emoji).') : big(340, 300, 280, 196, '—', 'PDF fidelity: see numbers.json')),
     ...(sl?.linked ? big(634, 300, 280, 196, sl.linked.mismatches + ' wrong', 'values out of ' + k(sl.linked.bars + sl.linked.tableCells) + ' (chart bars and table cells) after ' + sl.linked.edits + ' random edits typed into the Sheets UI, each checked against the raw CO2 data.') : big(634, 300, 280, 196, '—', 'Linked chart: see numbers.json')),
   ]);
 

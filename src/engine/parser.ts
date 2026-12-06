@@ -3,7 +3,7 @@ import { parseCellName, MAX_ROWS, MAX_COLS } from './address';
 import type { ErrorCode } from './values';
 
 export type RefNode = { t: 'ref'; sheet?: string; row: number; col: number; absRow: boolean; absCol: boolean };
-export type RangeNode = { t: 'range'; sheet?: string; a: RefNode; b: RefNode };
+export type RangeNode = { t: 'range'; sheet?: string; a: RefNode; b: RefNode; whole?: 'cols' }; // whole: A:C, every row
 export type Node =
   | { t: 'num'; v: number }
   | { t: 'str'; v: string }
@@ -123,6 +123,19 @@ export function parseFormula(text: string): Node {
     return { t: 'ref', sheet, row: a.row, col: a.col, absRow: a.absRow, absCol: a.absCol };
   }
 
+  // whole-column range such as A:A or $B:D (every row of those columns)
+  function colRange(name: string, sheet?: string): RangeNode | null {
+    if (!/^\$?[A-Za-z]{1,3}$/.test(name) || !(peek().k === 'op' && peek().v === ':')) return null;
+    const save = p;
+    next();
+    const n = peek();
+    if (n.k !== 'ident' || !/^\$?[A-Za-z]{1,3}$/.test(n.v)) { p = save; return null; }
+    next();
+    const a = parseCellName(name + '1'), b = parseCellName(n.v + '1');
+    if (!a || !b) throw new ParseError('"' + name + ':' + n.v + '" is outside the sheet.');
+    return { t: 'range', sheet, whole: 'cols', a: { t: 'ref', sheet, row: 0, col: a.col, absRow: true, absCol: a.absCol }, b: { t: 'ref', sheet, row: MAX_ROWS - 1, col: b.col, absRow: true, absCol: b.absCol } };
+  }
+
   // nesting guard: a pasted =SUM(SUM(SUM(... thousands deep would otherwise overflow the stack
   let depth = 0;
   function primary(): Node {
@@ -147,6 +160,8 @@ export function parseFormula(text: string): Node {
         const n = next();
         if (n.k === 'err' && n.v === '#REF!') return { t: 'badref' };
         if (n.k !== 'ident') throw new ParseError('Expected a cell after "' + tk.v + '!".');
+        const cr = colRange(n.v, tk.v);
+        if (cr) return cr;
         const r = refFrom(n.v, tk.v);
         if (!r) throw new ParseError('"' + n.v + '" is not a cell.');
         return maybeRange(r);
@@ -168,6 +183,8 @@ export function parseFormula(text: string): Node {
           return { t: 'call', name: up, args };
         }
         if (up === 'TRUE' || up === 'FALSE') return { t: 'bool', v: up === 'TRUE' };
+        const cr = colRange(tk.v);
+        if (cr) return cr;
         const r = refFrom(tk.v);
         if (r) return maybeRange(r);
         throw new ParseError('Unknown name "' + tk.v + '".');

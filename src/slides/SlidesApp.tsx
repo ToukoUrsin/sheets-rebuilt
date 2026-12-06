@@ -166,7 +166,7 @@ function Dialogs({ s }: { s: DeckStore }) {
   if (s.dialog === 'link') return <LinkDialog s={s} />;
   if (s.dialog === 'shortcuts') return (
     <div className="dlg-back" onMouseDown={close}>
-      <div className="dlg wide" role="dialog" aria-modal="true" aria-labelledby="sc-h" onMouseDown={(e) => e.stopPropagation()}>
+      <div className="dlg wide" role="dialog" aria-modal="true" aria-labelledby="sc-h" onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') close(); e.stopPropagation(); }}>
         <h2 id="sc-h"><Keyboard size={18} /> Keyboard shortcuts</h2>
         <dl className="keys">{SHORTCUTS.map(([a, b]) => <div key={a}><dt>{a}</dt><dd><kbd>{b}</kbd></dd></div>)}</dl>
         <div className="dlg-act"><button type="button" className="primary" autoFocus onClick={close}>Close</button></div>
@@ -175,7 +175,7 @@ function Dialogs({ s }: { s: DeckStore }) {
   );
   if (s.dialog === 'open') return (
     <div className="dlg-back" onMouseDown={close}>
-      <div className="dlg" role="dialog" aria-modal="true" aria-labelledby="op-h" onMouseDown={(e) => e.stopPropagation()}>
+      <div className="dlg" role="dialog" aria-modal="true" aria-labelledby="op-h" onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') close(); e.stopPropagation(); }}>
         <h2 id="op-h">Your presentations in this browser</h2>
         <ul className="decklist">
           <li><a href="/">The dossier (original, read-only)</a></li>
@@ -311,7 +311,12 @@ export function SlidesApp() {
   useEffect(() => { document.title = s.deck.title + ' · Slides, rebuilt'; }, [s.deck.title]);
   useEffect(() => { if (!menu) return; const c = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.smenu')) setMenu(null); }; addEventListener('mousedown', c); return () => removeEventListener('mousedown', c); }, [menu]);
 
-  const exportPdf = () => { s.stopEdit(); document.title = s.deck.title; setTimeout(() => { window.print(); document.title = s.deck.title + ' · Slides, rebuilt'; }, 30); };
+  const printing = useRef(0);
+  const exportPdf = () => {
+    if (performance.now() - printing.current < 1500) return; // one click, one print dialog
+    printing.current = performance.now();
+    s.stopEdit(); document.title = s.deck.title; setTimeout(() => { window.print(); document.title = s.deck.title + ' · Slides, rebuilt'; }, 30);
+  };
   const present = (from = s.cur) => { s.stopEdit(); s.present = from; s.emit(); const el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
 
   // keyboard outside text editing
@@ -340,9 +345,10 @@ export function SlidesApp() {
       else if ((key === 'Delete' || key === 'Backspace') && s.sel.size) s.remove();
       else if (key === 'Enter' && s.sel.size === 1 && s.selected[0].type !== 'chart' && s.selected[0].type !== 'table') s.startEdit([...s.sel][0]);
       else if (key === 'Escape') { s.select([]); setMenu(null); }
-      else if (key === 'Tab') { const a = s.slide.els; if (!a.length) return; const i = s.sel.size === 1 ? a.findIndex((x) => s.sel.has(x.id)) : -1; s.select([a[(i + (e.shiftKey ? -1 : 1) + a.length + (i < 0 && e.shiftKey ? 1 : 0)) % a.length].id]); }
+      else if (key === 'Tab' && s.sel.size && (t === document.body || !!t.closest('.stage'))) { const a = s.slide.els; if (!a.length) return; const i = s.sel.size === 1 ? a.findIndex((x) => s.sel.has(x.id)) : -1; s.select([a[(i + (e.shiftKey ? -1 : 1) + a.length + (i < 0 && e.shiftKey ? 1 : 0)) % a.length].id]); }
       else if (key === 'PageDown') s.go(s.cur + 1);
       else if (key === 'PageUp') s.go(s.cur - 1);
+      else if (key.length === 1 && !mod && !e.altKey && s.sel.size === 1 && s.selected[0].type === 'text') { s.startEdit(s.selected[0].id); s.type(key); }
       else if (low === 'x' && !mod && !e.altKey) { s.explode = true; s.emit(); }
       else if (key === 'F5') present(e.shiftKey ? s.cur : 0);
       else ok = false;
@@ -357,15 +363,17 @@ export function SlidesApp() {
       if (e.type === 'cut') s.remove();
     };
     const paste = (e: ClipboardEvent) => {
-      if (s.editing || s.dialog || (e.target as HTMLElement).closest?.('input,textarea,select')) return;
+      if (s.editing || s.dialog || (e.target as HTMLElement).closest?.('input,textarea:not(.ime),select')) return;
       const t = e.clipboardData?.getData('text/plain') ?? '';
       e.preventDefault();
       if (clip.current && (t === clip.current.marker || !t)) {
         const n = clip.current.els.map((x) => ({ ...clone(x), id: uid(), x: x.x + 16, y: x.y + 16 }));
         clip.current.els = n;
         s.change('Paste', (d) => d.slides[s.cur].els.push(...n)); s.select(n.map((x) => x.id));
+      } else if (t.length > 100000) {
+        s.say('A text box holds up to 100,000 characters; that paste has ' + t.length.toLocaleString('en-US') + '.');
       } else if (t.trim()) {
-        const f = plainFlat(t.slice(0, 100000), 0);
+        const f = plainFlat(t, 0);
         const e2 = text(120, 120, 720, 300, [], { size: 18 });
         e2.paras = (f.s.split('\n').map((l) => [{ t: l }]));
         s.add(e2);

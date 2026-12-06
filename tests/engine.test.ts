@@ -2,6 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { Workbook } from '../src/engine/workbook';
 import { CellError } from '../src/engine/values';
+import { print } from '../src/engine/refs';
+import { parseFormula } from '../src/engine/parser';
 
 function wb1() {
   const wb = new Workbook();
@@ -150,5 +152,25 @@ describe('hostile formulas', () => {
     expect((v as CellError).message).toMatch(/nested too deeply/);
     wb.set([{ sheet: s, row: 0, col: 1, raw: '=' + 'SUM('.repeat(150) + '2' + ')'.repeat(150) }]);
     expect(wb.value(s, 0, 1)).toBe(2);
+  });
+});
+
+describe('whole-column ranges and a bare "="', () => {
+  it('SUM(A:A) covers every row and recalculates when a far row changes', () => {
+    const wb = new Workbook(); const s = wb.addSheet('S').id;
+    wb.set([{ sheet: s, row: 0, col: 0, raw: 2 }, { sheet: s, row: 9, col: 0, raw: 3 }, { sheet: s, row: 0, col: 2, raw: '=SUM(A:A)' }, { sheet: s, row: 1, col: 2, raw: '=COUNT($A:B)' }]);
+    expect(wb.value(s, 0, 2)).toBe(5);
+    wb.set([{ sheet: s, row: 60000, col: 0, raw: 10 }]);
+    expect(wb.value(s, 0, 2)).toBe(15);
+    expect(wb.value(s, 1, 2)).toBe(3);
+  });
+  it('prints A:A back as typed', () => {
+    expect(print(parseFormula('SUM(A:A,$B:C)'))).toBe('SUM(A:A,$B:C)');
+    expect(print(parseFormula('A1:B2'))).toBe('A1:B2');
+  });
+  it('a lone "=" is a formula error, not text', () => {
+    const wb = new Workbook(); const s = wb.addSheet('S').id;
+    wb.set([{ sheet: s, row: 0, col: 0, raw: '=' }]);
+    expect(wb.value(s, 0, 0)).toBeInstanceOf(CellError);
   });
 });

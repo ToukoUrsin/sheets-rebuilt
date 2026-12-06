@@ -43,10 +43,10 @@ async def main():
         async with async_playwright() as p:
             br = await p.chromium.launch(); ctx = await br.new_context(viewport={'width': 1400, 'height': 900})
             errs = []
-            dp = await ctx.new_page(); dp.on('pageerror', lambda e: errs.append(str(e)))
+            dp = await ctx.new_page(); dp.on('pageerror', lambda e: errs.append(str(e))); dp.on('console', lambda m: errs.append('console error: ' + m.text) if m.type == 'error' else None)
             await dp.goto(base + '/#slide=9', wait_until='load')
             await dp.wait_for_function('window.__slides && window.__slides.mode === "ready" && document.querySelectorAll(".stage svg.chart rect title").length > 0', timeout=20000)
-            sp = await ctx.new_page(); sp.on('pageerror', lambda e: errs.append(str(e)))
+            sp = await ctx.new_page(); sp.on('pageerror', lambda e: errs.append(str(e))); sp.on('console', lambda m: errs.append('console error: ' + m.text) if m.type == 'error' else None)
             await sp.goto(base + '/sheets', wait_until='load')
             await sp.wait_for_selector('.namebox', timeout=20000); await sp.wait_for_timeout(1500)
             pair = ['Finland', 'India']
@@ -62,7 +62,7 @@ async def main():
                 await dp.wait_for_function('window.__slides.staleCount() > 0', timeout=8000)
                 for _ in range(4):  # one Update chip per linked object (the chart and the table)
                     if await dp.evaluate('window.__slides.staleCount()') == 0: break
-                    await dp.locator('.linked-chip button', has_text='Update').first.click()
+                    await dp.locator('.linked-badge').first.click()
                     await dp.wait_for_timeout(80)
                 await dp.wait_for_function('window.__slides.staleCount() === 0', timeout=8000)
                 await dp.wait_for_timeout(60)

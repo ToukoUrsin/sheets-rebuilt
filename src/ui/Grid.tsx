@@ -30,6 +30,7 @@ export function Grid({ app, onMenu }: { app: App; onMenu: (x: number, y: number)
   const [view, setView] = useState({ top: 0, left: 0, w: 1200, h: 800 });
   const drag = useRef<Drag | null>(null);
   const touch = useRef<{ x: number; y: number; r: number; c: number; moved: boolean } | null>(null);
+  const touchAt = useRef(-1e9); // last touch pointerdown, to tell a long press from a double tap
   const [guide, setGuide] = useState<number | null>(null);
   const raf = useRef(0);
 
@@ -126,7 +127,7 @@ export function Grid({ app, onMenu }: { app: App; onMenu: (x: number, y: number)
     if (e.button !== 0) return;
     if ((e.target as HTMLElement).closest('.fi, .err-tip')) return;
     const { r, c } = hit(e);
-    if (e.pointerType === 'touch') { touch.current = { x: e.clientX, y: e.clientY, r, c, moved: false }; return; }
+    if (e.pointerType === 'touch') { touch.current = { x: e.clientX, y: e.clientY, r, c, moved: false }; touchAt.current = performance.now(); return; }
     const pr = app.pointRef;
     if (app.editing && e.shiftKey && pr && app.caret === pr.end && app.pointAt(pr.r, pr.c, r, c)) { e.preventDefault(); return; }
     if (app.editing && app.pointAt(r, c)) {
@@ -376,6 +377,8 @@ export function Grid({ app, onMenu }: { app: App; onMenu: (x: number, y: number)
         onDoubleClick={(e: RME) => { if ((e.target as HTMLElement).closest('.fi')) return; const { r, c } = hit(e); if (r === s.ar && c === s.ac && !app.editing) app.startEdit('cell'); }}
         onContextMenu={(e) => {
           e.preventDefault();
+          const since = performance.now() - touchAt.current;
+          if (since < 450) return; // a double tap, not a long press
           const { r, c } = hit(e);
           if (r < s.r1 || r > s.r2 || c < s.c1 || c > s.c2) app.select(r, c);
           onMenu(e.clientX, e.clientY);

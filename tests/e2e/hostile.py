@@ -151,6 +151,42 @@ async def paste_over_limit_is_refused(pg, base):
     assert 'up to 100,000' in (await pg.locator('.s-toast').inner_text())
 
 @case
+async def paste_over_limit_without_editing(pg, base):
+    # a box selected but not in edit mode: the paste would make a new text box, and the same cap applies
+    await fresh(pg, base)
+    n0 = await pg.evaluate('window.__slides.slide.els.length')
+    await pg.evaluate("window.__slides.select([window.__slides.slide.els.filter(e => e.type === 'text')[1].id])")
+    await pg.wait_for_function('window.__slides.sel.size === 1 && !window.__slides.editing')
+    await paste(pg, 'y' * 150000, None)
+    await pg.wait_for_timeout(100)
+    assert await pg.evaluate('window.__slides.slide.els.length') == n0, 'a box was added'
+    assert 'up to 100,000' in (await pg.locator('.s-toast').inner_text())
+
+@case
+async def box_grows_to_fit_pasted_text(pg, base):
+    await fresh(pg, base); await edit_box(pg, 1)
+    h0 = await pg.evaluate('window.__slides.el(window.__slides.editing.id).h')
+    await paste(pg, '\n'.join('Line %d of a long paste' % i for i in range(14)), None)
+    await pg.wait_for_timeout(120)
+    h1, need = await pg.evaluate("""() => { const s = window.__slides, e = s.el(s.editing.id);
+        const tx = document.querySelector('.stage .slide .el[data-id="' + e.id + '"] .tx');
+        let n = 16; for (const c of tx.children) n += c.offsetHeight; return [e.h, n]; }""")
+    assert h1 > h0 and (h1 >= need - 1 or h1 >= 540 - await pg.evaluate('window.__slides.el(window.__slides.editing.id).y') - 1), (h0, h1, need)
+    await pg.keyboard.press(MOD + '+z')
+    await pg.wait_for_timeout(60)
+    return 'grew %d -> %d px' % (h0, h1)
+
+@case
+async def esc_closes_shortcuts_dialog(pg, base):
+    await fresh(pg, base)
+    await pg.locator('.stage').click(position={'x': 5, 'y': 5})
+    await pg.keyboard.press(MOD + '+/')
+    await pg.wait_for_selector('.dlg[aria-labelledby="sc-h"]')
+    await pg.keyboard.press('Escape')
+    await pg.wait_for_timeout(60)
+    assert await pg.locator('.dlg').count() == 0, 'dialog still open'
+
+@case
 async def emoji_zwj_moves_as_one(pg, base):
     await fresh(pg, base); await edit_box(pg)
     await pg.keyboard.type('a')
@@ -318,6 +354,7 @@ async def main():
                 pg = await ctx.new_page()
                 errs = []
                 pg.on('pageerror', lambda e: errs.append(str(e)))
+                pg.on('console', lambda m: errs.append('console error: ' + m.text) if m.type == 'error' else None)
                 t0 = time.time()
                 try:
                     note = await asyncio.wait_for(fn(pg, base), 30)

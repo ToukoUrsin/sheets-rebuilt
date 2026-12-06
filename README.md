@@ -19,16 +19,16 @@ Built by Touko Ursin with AI agents (Claude). Every number below and in the deck
 
 | What | Result |
 |---|---|
-| Hostile-edit suite (Playwright, real keys) | 19 cases, 55/55 runs pass in Chromium 156, WebKit 27, Firefox 157 |
-| PDF export vs screen | 1,773 of 1,777 words within 1 px of where the editor draws them; 3 read differently by pdftotext, one colour emoji 4.7 px off |
+| Hostile-edit suite (Playwright, real keys) | 22 cases in each of Chromium 156, WebKit 27, Firefox 157; 64/64 runs pass (the real-IME case runs in Chromium only, so 22 + 21 + 21) |
+| PDF export vs screen | 1,852 of 1,869 words within 1 px of where the editor draws them, matched word for word with pdftotext; 2 read differently (a lone comma after a bold run), the other 15 off by at most 6.0 px (the worst is a colour emoji) |
 | Linked chart and table | 0 wrong values out of 1,854 (1,404 chart bars, 450 table cells) after 30 random edits typed into the Sheets UI, each checked against the raw CO2 file |
 | Formula engine vs LibreOffice | 111/111 held-out cases match |
-| Incremental recalculation | 162 of 17,220 formulas in 6.38 ms median (95% CI 6.26–6.57), against 111.8 ms for all: 17.5× faster; 0 mismatches over 40 edits |
-| Unit and engine tests (Vitest) | 198 pass, 0 fail |
+| Incremental recalculation | 162 of 17,220 formulas in 6.47 ms median (95% CI 6.39–6.64), against 112.1 ms for all: 17.3× faster; 0 mismatches over 40 edits |
+| Unit and engine tests (Vitest) | 201 pass, 0 fail |
 
 Timings measured on 4 cores (AMD EPYC), Node v22.23.4.
 
-The hostile-edit cases: IME composition (synthetic composition events everywhere, plus the real Chromium IME through CDP), rich HTML paste with a script tag and an image with onerror (must not run), a 10,000-character paste, a paste over the 100,000-character limit, emoji ZWJ sequences and flags, Hebrew and Arabic paragraphs, delete across bold and italic runs, select all then type, bold at a collapsed caret, Enter and Backspace joins, arrow up and down between lines, word jump and word delete, undo across slides, copy keeping marks, an empty new text box disappearing, click to place the caret and drag to select, and reload persistence.
+The hostile-edit cases: IME composition (synthetic composition events everywhere, plus the real Chromium IME through CDP), rich HTML paste with a script tag and an image with onerror (must not run), a 10,000-character paste, a paste over the 100,000-character limit (in a box and onto the slide), a box growing to fit a long paste, Esc closing the shortcuts dialog, emoji ZWJ sequences and flags, Hebrew and Arabic paragraphs, delete across bold and italic runs, select all then type, bold at a collapsed caret, Enter and Backspace joins, arrow up and down between lines, word jump and word delete, undo across slides, copy keeping marks, an empty new text box disappearing, click to place the caret and drag to select, and reload persistence. Any page error or console error fails the case. Firefox runs in a remote container; in one of today's runs the reload case hung there past its 30 s limit and passed on the rerun recorded here.
 
 ### Reproduce
 

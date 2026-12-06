@@ -8,7 +8,7 @@ import type { App } from '../state/app';
 import { rangeLabel } from '../state/app';
 import { FormulaInput } from './FormulaInput';
 import type { Fmt } from '../engine/format';
-import { keyRow, keyCol } from '../engine/address';
+import { keyRow, keyCol, colToName, MAX_COLS, MAX_ROWS } from '../engine/address';
 
 export const REPO_URL = 'https://github.com/ToukoUrsin/sheets-rebuilt';
 
@@ -124,7 +124,12 @@ export function FormulaBar({ app }: { app: App }) {
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
             if (app.editing) app.commitEdit();
-            if (!app.goTo(box ?? '')) app.notify('"' + (box ?? '') + '" is not a cell or range like B7 or A1:C10.');
+            if (!app.goTo(box ?? '')) {
+              const t = (box ?? '').trim();
+              app.notify(/^(?:.*!)?\$?[A-Za-z]{1,3}\$?[0-9]+(?::\$?[A-Za-z]{1,3}\$?[0-9]+)?$/.test(t) && !t.includes('!')
+                ? '"' + t + '" is outside this sheet, which has columns A to ' + colToName(MAX_COLS - 1) + ' and ' + MAX_ROWS.toLocaleString('en-US') + ' rows.'
+                : '"' + t + '" is not a cell or range like B7 or A1:C10.');
+            }
             setBox(null);
             app.focusGrid();
           } else if (e.key === 'Escape') { setBox(null); app.focusGrid(); }

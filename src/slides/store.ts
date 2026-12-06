@@ -3,7 +3,7 @@
 import { Deck, El, Slide, uid, clone, validDeck, text, shape, para, W, H } from './model';
 import { Flat, toFlat, fromFlat, splice, plainFlat, slice, markAt, toggleMark, prevChar, nextChar, prevWord, nextWord, plainText, toHtml } from './text';
 import { getDeck, putDeck, listDecks, announce, onOtherTab, DeckRecord } from './db';
-import { sheetsDoc, onSheetsSaved, readChart, readTable, sameChart, sameTable } from './linked';
+import { sheetsDoc, seedDoc, onSheetsSaved, readChart, readTable, sameChart, sameTable } from './linked';
 import type { ChartSnap, TableSnap, Link } from './model';
 import { dossierDeck } from './dossier';
 
@@ -132,6 +132,14 @@ export class DeckStore {
       v.stale = v.chart ? !sameChart(v.chart, e.chart) : v.table ? !sameTable(v.table, e.table) : false;
     }
     this.changed();
+  }
+
+  /** grows a text box to fit its text (part of the typing step, so no undo entry of its own) */
+  fitHeight(id: string, h: number) {
+    const e = this.el(id); if (!e || this.isOriginal) return;
+    const nh = Math.min(h, H - e.y);
+    if (nh <= e.h) return;
+    e.h = nh; this.changed();
   }
 
   // ---------- saving ----------
@@ -353,11 +361,14 @@ export class DeckStore {
     try { doc = await sheetsDoc(reload); this.linkError = ''; }
     catch (e) { this.linkError = (e as Error).message; this.emit(); return; }
     const live = new Map<string, Live>();
+    // a linked object that was never filled (the built-in dossier) takes the values of the sample workbook as shipped,
+    // so if this browser's sheet was changed the deck says so instead of redrawing quietly
+    const empty = this.deck.slides.some((s) => s.els.some((e) => e.link && (e.type === 'chart' ? !e.chart?.at : e.type === 'table' ? !e.table?.at : false)));
+    const base = empty ? await seedDoc().catch(() => doc) : doc;
     for (const s of this.deck.slides) for (const e of s.els) {
       if (!e.link) continue;
-      // a linked object that was never filled (the built-in dossier) takes the current values quietly
-      if (e.type === 'chart') { const g = readChart(doc, e.link); if (g.ok && (!e.chart || !e.chart.at)) e.chart = g.snap; live.set(e.id, g.ok ? { ok: true, chart: g.snap, stale: !sameChart(g.snap, e.chart) } : g); }
-      else if (e.type === 'table') { const g = readTable(doc, e.link); if (g.ok && (!e.table || !e.table.at)) e.table = g.snap; live.set(e.id, g.ok ? { ok: true, table: g.snap, stale: !sameTable(g.snap, e.table) } : g); }
+      if (e.type === 'chart') { if (!e.chart || !e.chart.at) { const b = readChart(base, e.link); if (b.ok) e.chart = b.snap; } const g = readChart(doc, e.link); live.set(e.id, g.ok ? { ok: true, chart: g.snap, stale: !sameChart(g.snap, e.chart) } : g); }
+      else if (e.type === 'table') { if (!e.table || !e.table.at) { const b = readTable(base, e.link); if (b.ok) e.table = b.snap; } const g = readTable(doc, e.link); live.set(e.id, g.ok ? { ok: true, table: g.snap, stale: !sameTable(g.snap, e.table) } : g); }
     }
     this.live = live;
     this.emit();

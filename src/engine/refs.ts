@@ -56,7 +56,8 @@ export function print(n: Node, w: Rewrite = {}): string {
     case 'range': {
       const p = sheetPrefix(n.sheet, w);
       const a = refText(n.a, w), b = refText(n.b, w);
-      return p === null || a === null || b === null ? '#REF!' : p + a + ':' + b;
+      if (p === null || a === null || b === null) return '#REF!';
+      return n.whole === 'cols' ? p + a.replace(/\$?\d+$/, '') + ':' + b.replace(/\$?\d+$/, '') : p + a + ':' + b;
     }
     case 'unary': return n.op + print(n.e, w);
     case 'pct': return print(n.e, w) + '%';

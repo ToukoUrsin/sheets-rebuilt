@@ -17,6 +17,13 @@ export function sheetsDoc(refresh = false): Promise<Doc> {
   return docP;
 }
 
+let seedP: Promise<Doc> | null = null;
+/** the sample workbook as shipped, for the built-in dossier's first snapshot */
+export function seedDoc(): Promise<Doc> {
+  if (!seedP) { seedP = buildSeed(); seedP.catch(() => { seedP = null; }); }
+  return seedP;
+}
+
 export function onSheetsSaved(fn: () => void) { return onOtherTabSave(() => fn()); }
 
 export interface Rect { r1: number; c1: number; r2: number; c2: number }

@@ -72,7 +72,7 @@ async def main():
             for j, q in enumerate(pw):
                 # case-blind (CSS text-transform), and pdftotext may split a word where the font changes (bold, italic)
                 a, b = norm(q['w']), norm(w['w'])
-                if j in used or not a or not (a == b or (len(a) >= 2 and b.startswith(a)) or (len(b) >= 2 and a.startswith(b))): continue
+                if j in used or not a or a != b: continue
                 d = max(abs(q['x'] - w['x']), abs((q['y'] + q['y2']) / 2 - cy))
                 if best is None or d < best[0]: best = (d, j)
             if best is None or best[0] > 40: unmatched += 1; worst.append({'slide': i + 1, 'word': w['w'], 'd': None}); continue
