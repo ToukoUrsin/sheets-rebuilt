@@ -77,5 +77,10 @@ kbd { font: 12px var(--mono); background: #f6f8fa; border: 1px solid #d0d7de; bo
 @media print {
   .ph { position: static; } .ph nav, .pill, .toc { display: none; } .doc { max-width: none; padding: 0 8mm; font-size: 11pt; }
   .doc h2 { break-before: auto; break-after: avoid; } .card, .t tr, figure, .stats div, .sm { break-inside: avoid; }
-  .layers { height: 300px; } a { color: inherit; }
+  a { color: inherit; }
+  .stats { grid-template-columns: repeat(4, 1fr); } .cards { grid-template-columns: 1fr 1fr; gap: 10px 16px; } .two { display: block; }
+  .shots { grid-template-columns: 1fr 150px; } .shots figure:last-child { max-width: none; }
+  .ph-label { margin-left: auto; width: auto; } .doc { font-size: 10pt; line-height: 1.45; }
+  .card { padding: 10px 12px; } .card p { font-size: 9pt; } .doc h2 { margin-top: 26px; } .doc h3 { break-after: avoid; }
+  .layer { left: 6%; right: 6%; }
 }
